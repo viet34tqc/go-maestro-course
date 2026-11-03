@@ -1,0 +1,9 @@
+Date: 2026-11-03 Asia/Bangkok
+Go: go1.26.5 linux/amd64
+CGO_ENABLED=1
+Python: 3.12.3
+Module floor: go 1.25.0 (not a Go 1.25 test run)
+GOWORK=off
+GOTOOLCHAIN=local
+GOCACHE=/tmp/go-maestro-course-cache
+Maestro source revision inspected: a86b60b2

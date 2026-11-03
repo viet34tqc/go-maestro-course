@@ -1,0 +1,19 @@
+# Example if this track is a repository root; configure include/path in a real monorepo.
+image: golang:1.25.7
+stages: [verify, build]
+variables:
+  GOWORK: 'off'
+verify:
+  stage: verify
+  script:
+    - test -z "$(gofmt -l labs exercises)"
+    - go vet ./...
+    - go test -race ./...
+build:
+  stage: build
+  before_script:
+    - cp assets/server.go.txt /tmp/course-server-main.go
+  script:
+    - go build -trimpath -o course-server /tmp/course-server-main.go
+  artifacts:
+    paths: [course-server]

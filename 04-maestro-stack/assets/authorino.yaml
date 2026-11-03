@@ -1,0 +1,20 @@
+# AuthN recipe; CRD/controller/Envoy ext_authz wiring are prerequisites, not deployed here.
+apiVersion: authorino.kuadrant.io/v1beta3
+kind: AuthConfig
+metadata:
+  name: course-api
+spec:
+  hosts: [api.course.test]
+  authentication:
+    service-key:
+      apiKey:
+        selector:
+          matchLabels:
+            authorino.kuadrant.io/managed-by: authorino
+            app: course-api
+      credentials:
+        customHeader: {name: x-api-key}
+# Provision Secret separately through your secret manager with matching labels.
+# Never add real API key data to this teaching file.
+# AuthN alone does not enforce tenant/resource RBAC. D08 lab is backend policy model.
+# Proxy must strip untrusted identity headers and forward verified identity only.

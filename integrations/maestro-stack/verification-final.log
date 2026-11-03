@@ -1,0 +1,20 @@
+Command: GOWORK=off GOCACHE=/tmp/go-maestro-course-cache GOTOOLCHAIN=local GOPROXY=off go test -race -count=1 -v ./...
+=== RUN   TestOIDCInputsRejectBeforeNetwork
+--- PASS: TestOIDCInputsRejectBeforeNetwork (0.00s)
+=== RUN   TestOIDCAuthorizationParameters
+--- PASS: TestOIDCAuthorizationParameters (0.00s)
+=== RUN   TestGeneratedOptionalPresenceAndEnum
+--- PASS: TestGeneratedOptionalPresenceAndEnum (0.00s)
+=== RUN   TestProtobufPresenceAndProtoJSON
+--- PASS: TestProtobufPresenceAndProtoJSON (0.02s)
+=== RUN   TestGRPCRegistrationMetadataAndStatus
+--- PASS: TestGRPCRegistrationMetadataAndStatus (0.01s)
+=== RUN   TestGorillaUpgradeOriginAndRoundtrip
+--- PASS: TestGorillaUpgradeOriginAndRoundtrip (0.01s)
+=== RUN   TestRedisAtomicConsumeAndTTL
+--- PASS: TestRedisAtomicConsumeAndTTL (0.00s)
+=== RUN   TestOTelPropagationAndPrometheusRegistry
+--- PASS: TestOTelPropagationAndPrometheusRegistry (0.00s)
+PASS
+ok  	example.com/go-maestro/integrations/stack	1.090s
+?   	example.com/go-maestro/integrations/stack/pb	[no test files]
