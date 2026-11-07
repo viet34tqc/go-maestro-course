@@ -13,10 +13,18 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADINGS = (
-    'Mục tiêu', 'Prerequisites', 'Lý thuyết', 'Code mẫu',
-    'Khi nào dùng, tradeoffs và nếu bỏ đi', 'Bài tập', 'Kiểm tra',
-    'Liên hệ Maestro', 'Nguồn',
+    'Mục tiêu', 'Cần biết trước', 'Lý thuyết', 'Code mẫu',
+    'Khi nào dùng và cần chú ý gì?', 'Bài tập', 'Chạy thử',
+    'Liên hệ Maestro', 'Đọc thêm',
 )
+
+
+def theory_programs(text: str) -> list[str]:
+    match = re.search(r'^## Lý thuyết\s*\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    if not match:
+        return []
+    return [code for code in re.findall(r'^```go\s*\n(.*?)^```\s*$', match.group(1), re.M | re.S)
+            if re.search(r'^package main\s*$', code, re.M)]
 
 
 def strip_fences(text: str, path: Path, errors: list[str]) -> str:
@@ -144,6 +152,8 @@ def main() -> int:
                         errors.append(f'{lid}: missing lesson heading {required}')
                 if not re.search(r'```go\b', content):
                     errors.append(f'{lid}: missing actual Go sample')
+                if not theory_programs(content):
+                    errors.append(f'{lid}: theory needs a complete Go example')
             if answer_file.is_file():
                 actual = headings_in(answer_file.read_text())
                 for required in ('Đáp án bài tập 1', 'Đáp án bài tập 2'):

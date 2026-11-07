@@ -1,5 +1,11 @@
 # Cập nhật theo danh sách 50 mục
 
+## 2026-11-07 — viết lại để dễ đọc
+
+Đã sửa 82 bài và 82 đáp án: câu ngắn, giải thích từ khó, ví dụ Go có kết quả ngay trong Lý thuyết. Hướng dẫn hỗ trợ cả cách học chỉ đọc Markdown. Code labs, tests và bài làm giữ nguyên. Xem [bài struct](01-go-idioms/lessons/a01.md) và [kết quả kiểm tra](VERIFICATION.md).
+
+## Lịch sử bổ sung nội dung
+
 Ngày: 2026-11-03. Giữ tiếng Việt cho giải thích và tiếng Anh cho technical terms.
 
 ## Phần mới

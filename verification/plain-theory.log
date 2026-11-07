@@ -1,0 +1,2 @@
+python3 scripts/check_theory_examples.py
+Theory examples OK: 82 programs across 82 lessons; output matched

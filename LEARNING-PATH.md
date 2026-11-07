@@ -1,6 +1,6 @@
 # Lộ trình học sau mở rộng
 
-ID cũ được giữ để bookmarks và bài làm vẫn có ý nghĩa. Thứ tự học dựa trên prerequisites, không phải sắp xếp filename.
+Chọn thứ tự dưới đây; số ID được giữ theo bản cũ nên không phải thứ tự học từ đầu.
 
 ## 1. Nếu mới học Go
 
@@ -33,4 +33,4 @@ Không cần thuộc tất cả pattern trước khi viết function nhỏ. Vớ
 
 Làm [capstone](capstone/README.md). Trước khi xem implementation, tự viết contracts và failure matrix từ [đề bài](CAPSTONE.md). Sau đó đọc reference, chạy tests, giải thích ownership/lifecycle, làm [extensions](capstone/EXERCISES.md).
 
-Một bài được coi là đã hiểu khi bạn tự làm coding test pass, giải thích được cơ chế gây behavior, đưa ra counterexample và biết điều kiện nào khiến mình đổi thiết kế. Chạy được reference chưa đủ để đánh dấu hoàn thành kỹ năng.
+Nếu chỉ đọc: giải thích lại ví dụ bằng lời của bạn và tự trả lời bài tập. Khi có thời gian, tự implement để kiểm tra mình hiểu đúng không.

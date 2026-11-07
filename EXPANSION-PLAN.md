@@ -1,5 +1,7 @@
 # Course expansion implementation plan
 
+Tài liệu lưu lại quá trình biên soạn; bạn không cần đọc để học. Bắt đầu ở [lộ trình](LEARNING-PATH.md).
+
 **Goal:** Đối chiếu 50 mục người học gửi với 48 bài hiện tại, bổ sung bài có lý thuyết, code mẫu, bài tập và đáp án; giữ nguyên bài làm hiện có.
 
 **Destination:** `/home/viet/Desktop/go-maestro-course`. Authoring/verification ở `/tmp/go-maestro-course-expansion`; repositories chỉ đọc. Không commit/push.

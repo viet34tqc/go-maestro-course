@@ -1,19 +1,16 @@
-# Library và infrastructure integrations
+# Integrations dùng để làm gì?
 
-Các modules ở đây tách khỏi bốn offline lesson modules. Chúng sử dụng public libraries thật, có `go.mod/go.sum` riêng. Lần tải dependencies đầu cần module cache/network. `make check` kiểm tra offline references và capstone; `make integrations` chạy suites ở đây.
+Labs giúp học cơ chế nhỏ. Integrations cho bạn thử libraries thật và, ở phần database, PostgreSQL thật. Chưa cần chạy khi mới đọc Go.
 
-Offline lessons có floor Go 1.25.0; database module cần Go 1.25.7+ theo phiên bản Goose đã pin. Phiên bản toolchain thực sự chạy toàn bộ bản này ghi trong verification report.
+| Phần | Cần gì? |
+|---|---|
+| [database](database/README.md) | PostgreSQL riêng, có Docker Compose đi kèm; Go 1.25.7+ |
+| [maestro-stack](maestro-stack/README.md) | Public Go dependencies; tests tự mở local servers, Redis dùng miniredis |
 
-| Module | Chủ đề | Điều cần phân biệt |
-|---|---|---|
-| [Database](database/README.md) | PostgreSQL, pgx/database/sql, GORM và Goose migrations | DryRun/mock không phải actual SQL execution; DSN thiếu phải báo skip rõ ràng. |
-| [Maestro stack](maestro-stack/README.md) | Protobuf/protojson, gRPC, WebSocket, Redis client và instrumentation | In-process protocol/library tests không chứng minh Envoy, Keycloak hoặc Kubernetes deployment thật. |
+Không cần cài Redis server. Miniredis là emulator, chưa kiểm tra Redis cluster/failover thật. Dependencies Go có thể cần tải qua network một lần.
 
-```bash
-cd ~/Desktop/go-maestro-course
+```sh
 make integrations
 ```
 
-HTTP/WebSocket tests cần được mở loopback sockets. PostgreSQL tests cần một database riêng cho học tập; chỉ dùng DSN local/test, đọc README module trước khi chạy migration. Không dùng production credentials hoặc database chung của Maestro để luyện tập.
-
-Nếu thiếu prerequisites, ghi rõ command bị chặn hoặc test bị skip. Không đổi test thành mock chỉ để gọi đó là integration pass. Xem [verification report](../VERIFICATION.md) để biết evidence của bản học liệu này.
+Chạy từ course root. Thiếu COURSE_DATABASE_DSN thì DB test skip, chưa có nghĩa đã chạy DB thật. DSN có nhưng lỗi thì test fail. [Verification](../VERIFICATION.md) ghi kết quả đã kiểm tra.

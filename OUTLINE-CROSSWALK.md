@@ -1,8 +1,8 @@
 # Đối chiếu 50 mục với bộ học liệu
 
-Nguồn: [danh sách bạn gửi](OUTLINE-SOURCE.txt). Không tạo 50 bài trùng lặp: giữ nội dung đã có, bổ sung nền tảng còn thiếu và bài chuyên sâu về technologies. Một mục rộng có thể cần nhiều bài; một bài giải quyết nhiều mục có liên quan.
+Nguồn: [danh sách bạn gửi](OUTLINE-SOURCE.txt). Bảng dưới giúp tìm bài cho từng mục. Một mục có thể cần vài bài.
 
-**Sau cập nhật: 82 lessons, 34 bài mới; 48 bài cũ giữ nguyên.** “Đã có” nghĩa có bài trong bản trước, không phải mọi chi tiết của mục rộng đã được thực hành trên infrastructure thật. Cột cuối ghi độ sâu/verification boundary.
+**Sau cập nhật: 82 lessons, 34 bài mới; 48 bài cũ giữ nguyên.** “Đã có” nghĩa có bài trong bản trước, không phải mọi chi tiết của mục rộng đã được thực hành trên infrastructure thật. Cột cuối nói phần nào được thử trong lab và phần nào cần infrastructure thật.
 
 | # | Nội dung danh sách gốc | Trước cập nhật | Bài học sau cập nhật | Phạm vi thực hành |
 |---|---|---|---|---|

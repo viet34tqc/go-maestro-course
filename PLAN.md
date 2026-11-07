@@ -1,5 +1,7 @@
 # Go và Maestro Learning Pack Implementation Plan
 
+Tài liệu lưu lại quá trình biên soạn; bạn không cần đọc để học. Bắt đầu ở [lộ trình](LEARNING-PATH.md).
+
 Kế hoạch đã hoàn tất cho **48 bài ban đầu**; [kế hoạch mở rộng](EXPANSION-PLAN.md) ghi phần bổ sung thành 82 bài theo [50-item crosswalk](OUTLINE-CROSSWALK.md).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.

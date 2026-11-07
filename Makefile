@@ -2,7 +2,7 @@
 MODULES := 01-go-idioms 02-go-project 03-architecture 04-maestro-stack capstone
 GO_ENV := GOWORK=off GOTOOLCHAIN=local
 
-.PHONY: check docs format vet test race solutions examples exercise-contracts capstone integrations
+.PHONY: check docs format vet test race solutions examples theory-examples exercise-contracts capstone integrations
 
 check: docs format vet test solutions
 
@@ -36,6 +36,9 @@ solutions:
 
 examples:
 	python3 scripts/run_examples.py
+
+theory-examples:
+	python3 scripts/check_theory_examples.py
 
 capstone:
 	cd capstone && env $(GO_ENV) go test -p 2 -count=1 -race -timeout 30s ./...

@@ -1,31 +1,41 @@
-# Go và Maestro — bộ bài học thực hành
+# Học Go qua code Maestro
 
-Giải thích bằng tiếng Việt; technical terms giữ tiếng Anh. Mục tiêu: đọc hiểu code, tự implement, giải thích failure modes và chọn tradeoffs cho project khác.
+Bộ tài liệu có **82 bài**: Go cơ bản, cách xây Go project, architecture và các technologies trong Maestro. Giải thích bằng tiếng Việt; tên kỹ thuật giữ tiếng Anh.
 
-**82 bài:** 26 Go foundations/idioms, 25 project engineering, 19 architecture/shared-data và 12 concrete Maestro stack. Giữ nguyên 48 bài ban đầu; bổ sung 34 bài cùng examples, exercises và answers. Xem [bảng đối chiếu đủ 50 mục bạn gửi](OUTLINE-CROSSWALK.md), [lộ trình mới](LEARNING-PATH.md) và [update notes](UPDATE-NOTES.md).
+## Nếu bạn chỉ có thời gian đọc
 
-## Bắt đầu
+1. Mở [lộ trình](LEARNING-PATH.md) rồi chọn bài.
+2. Đọc **Lý thuyết**: ví dụ có code, kết quả và giải thích ngay trong bài.
+3. Đọc **Khi nào dùng và cần chú ý gì?** để hiểu lợi ích và lỗi dễ gặp.
+4. Tự trả lời bài tập, rồi mở đáp án để đối chiếu.
 
-1. Đọc [cách thực hành](LABS.md). `labs/` chứa code mẫu và reference solutions; `exercises/` chứa starter để bạn tự làm; `answers/` giải thích đáp án.
-2. Người mới Go bắt đầu A17–A23, rồi A01–A04; xem prerequisites và lộ trình thay vì học máy móc theo số ID.
-3. Mở lesson, dự đoán behavior trước khi chạy sample. Các bài mới có thêm predict-output và debug exercises.
-4. Implement starter và chạy tests với tag `exercise`. Default green chỉ chứng minh references chạy được.
-5. Khi nắm từng cơ chế, làm [capstone runnable](capstone/README.md): một HTTP application ghép hai providers, cache, coalescing và lifecycle.
+Bạn có thể đọc mà chưa cần cài Go, Docker, PostgreSQL hay Redis. Các commands để dành cho lúc bạn muốn chạy thử.
 
-```bash
-cd ~/Desktop/go-maestro-course
+## Các thư mục dùng làm gì?
+
+| Thư mục | Nội dung |
+|---|---|
+| `lessons/` | Bài học, ví dụ và bài tập |
+| `answers/` | Đáp án và giải thích |
+| `labs/` | Code mẫu hoàn chỉnh và tests |
+| `exercises/` | Starter để bạn tự viết phần còn thiếu |
+| `integrations/` | Thử libraries thật; phần database cần PostgreSQL riêng |
+| `capstone/` | Application ghép nhiều kỹ thuật đã học |
+
+Ví dụ A01 có [bài struct](01-go-idioms/lessons/a01.md), [đáp án](01-go-idioms/answers/a01.md) và [code mẫu](01-go-idioms/labs/a01/reference.go).
+
+## Nếu muốn chạy code
+
+Đọc [hướng dẫn thực hành](LABS.md). Từ course root có thể chạy:
+
+```sh
 make check
+make theory-examples
 ```
 
-## Ba mức thực hành
+`make check` kiểm tra tài liệu và code mẫu. `make theory-examples` chạy các chương trình Go đầy đủ trong Lý thuyết và so với kết quả được ghi ở comment Output.
 
-- **Offline lessons:** bốn Go modules không có external dependencies. Một số HTTP tests mở loopback socket; môi trường cần cho phép local listening.
-- **Library/infrastructure integration:** [database](integrations/database/README.md) và [Maestro stack](integrations/maestro-stack/README.md), modules riêng có dependencies. Mỗi integration ghi prerequisites; skip không được tính là pass integration thật.
-- **Application tổng hợp:** [capstone](capstone/README.md) có source runnable và tests đi xuyên HTTP boundary; [đề bài và design guide](CAPSTONE.md) cùng các bài extension.
-
-Mô hình offline dạy một invariant cụ thể; gRPC/Redis/database/identity simulation không tự chứng minh protocol, persistence hay deployment thật. [Verification](VERIFICATION.md) ghi rõ checks đã chạy và giới hạn.
-
-Toàn bộ học liệu nằm ngoài repositories. Source Maestro chỉ được đọc qua local links; không chỉnh sửa production khi học. Root course không có go.mod; chạy Go commands trong từng module hoặc dùng Make targets.
+[Crosswalk](OUTLINE-CROSSWALK.md) giúp tìm bài theo danh sách 50 mục. [Verification](VERIFICATION.md) ghi các checks đã chạy và phần chưa thử trên infrastructure thật.
 
 ## Index
 

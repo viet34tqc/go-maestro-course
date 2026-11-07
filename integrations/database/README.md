@@ -1,14 +1,12 @@
 # PostgreSQL thật cho B20, B21, B24 và B25
 
-Đây là Go module riêng, không thuộc default stdlib suite. Nó chạy PostgreSQL qua `database/sql` + pgx, GORM tenant repository, Goose migrations từ `embed.FS`, YAML parser thật và transaction lưu state/idempotency/outbox. Cần Go **1.25.7+**, Docker/Compose cho fixture hoặc PostgreSQL disposable do bạn tự quản lý. Không dùng database project/production: `migrate/down` có DDL thật, `down` xóa tables course_ và dữ liệu của chúng.
+Module này dùng database/sql + pgx, GORM và Goose. Nó kiểm tra queries theo tenant, transactions, migrations và việc lưu outbox. Có thêm YAML parser thật cho B24.
 
-CLI commands đặt `-buildvcs=false` vì learning artifact không cần VCS stamping; điều này cũng tránh lỗi Git status khi build snapshot từ thư mục tạm.
+Cần Go 1.25.7+ theo Goose đã pin, và PostgreSQL riêng. Cách chạy dưới đây dùng Docker Compose với port local tự chọn. Chỉ dùng database học tập: lệnh Down xóa tables course_ và dữ liệu của chúng.
 
-Versions được đối chiếu read-only với `modules/core/broadband/go.mod` trong Maestro: pgx/v5 v5.10.0, Goose/v3 v3.27.3, GORM v1.31.2, postgres driver v1.6.2. YAML v3.0.1 có trong cache/repo. Goose version này yêu cầu Go 1.25.7 dù course stdlib dùng go 1.25.0. `go.sum` giữ hashes từ nguồn/cache đã có, không tắt checksum verification để chạy bài.
+## Chạy từ đầu tới cuối
 
-## Khởi động, migration, query, test và cleanup
-
-Working directory là `integrations/database` (nơi có go.mod này). Mỗi run dùng Compose project name riêng và **dynamic loopback port**, không chọn port của project khác. Compose chờ healthcheck `pg_isready`; không dùng sleep để hy vọng DB sẵn sàng.
+Mở terminal trong integrations/database. Mỗi lần dùng Compose project name riêng để không đụng database khác. Password course là dữ liệu mẫu của container này.
 
 ```sh
 course_project="go-maestro-course-${USER:-local}-$$"
@@ -35,21 +33,17 @@ docker compose -p "$course_project" down -v
 unset COURSE_DATABASE_DSN
 ```
 
-Nếu bước giữa fail, vẫn chạy cleanup với cùng `course_project`. Không dán password thật vào shell history; `course` chỉ là password của container local học tập. Không sửa source DSN thành connection của Maestro. Compose cần image có sẵn hoặc network để pull; module dependencies cũng có thể cần network lần đầu. Docker thiếu hoặc bị chặn thì chỉ chạy unit/YAML tests và ghi rõ chưa chạy DB.
+Nếu một bước lỗi, vẫn chạy cleanup với đúng course_project của lần đó. Image và Go dependencies có thể cần network để tải lần đầu. Query sau seed trả hai records; hai lần write trả cùng version 1 và chỉ tạo một event. Down xóa seed data nên sau Up cần seed lại nếu muốn query dữ liệu mẫu.
 
-`query` sau seed in hai records demo id 1/2. Hai lần `write` đều trả Version=1/Payload=enabled và chỉ tạo một outbox intent. `down` bỏ cả seed data; muốn query sau up lại phải seed lại. Tests tạo tenant names riêng rồi cleanup rows, không truncate/drop bảng của database bên ngoài. Fixture này chỉ intended một test run trên một disposable DB; không chia sẻ schema migrations với project khác.
-
-## Cách skip được công bố
+## Chưa có database thì sao?
 
 ```sh
 GOWORK=off GOTOOLCHAIN=local go test -v ./...
 ```
 
-Khi `COURSE_DATABASE_DSN` thiếu, `TestPostgreSQL` gọi `t.Skip` với thông báo **no real DB checks ran**; `TestYAML` vẫn chạy. DSN có nhưng connect/migration/query lỗi thì test fail, không fallback về skip để che infrastructure bug. Default course test và stdlib SQL-builder xanh không chứng minh phần này đã chạy.
+Thiếu COURSE_DATABASE_DSN thì TestPostgreSQL skip và báo chưa chạy DB thật. TestYAML vẫn chạy. DSN có nhưng kết nối/query lỗi thì test fail, không đổi thành skip.
 
-## SQL và constraints để đọc cùng code
-
-[Migration đầu](migrations/00001_schema.sql) định nghĩa composite primary key `(tenant_id,id)` trên devices và composite foreign key từ notes. Primary-key B-tree đã phục vụ tenant equality + id range/order, không tạo index trùng không cần thiết. [Migration expand](migrations/00002_expand_display_name.sql) thêm nullable display_label; không drop cột hoặc NOT NULL khi old readers/writers còn chạy.
+## SQL đang học
 
 ```sql
 -- Tenant keyset page: bind values, không interpolate.
@@ -71,25 +65,24 @@ WHERE tenant_id=$1 AND version=$2
 RETURNING version,payload;
 ```
 
-`List`/`Joined` defer `Rows.Close`, scan errors và kiểm tra `Rows.Err`. `Open` ping với context, pool max-open=4/max-idle=2/lifetime=5m chỉ là config lab. `Repository.Get` dùng `WithContext`/`Where tenant+id`/`Take`; chỉ `gorm.ErrRecordNotFound` map sang nil,nil. Timeout/canceled errors không biến thành missing.
+[Migration đầu](migrations/00001_schema.sql) dùng tenant_id và id làm composite key. Notes cũng join theo cả tenant và device ID. Nếu bỏ tenant khỏi WHERE/JOIN, hai tenants có cùng ID có thể lẫn dữ liệu.
 
-`Apply` dùng transaction-scoped PostgreSQL advisory lock theo tenant để serialize cả first write, lookup tenant+key fingerprint trước check version, rồi UPDATE state + INSERT replay result + INSERT outbox trong **một transaction**. Defer Rollback bảo vệ mọi early return. Hash collision chỉ tăng serialization giữa tenants, không bỏ tenant predicates. Commit error được trả cho caller; replay cần cùng key để xử lý kết quả commit không chắc chắn.
+[Migration sau](migrations/00002_expand_display_name.sql) thêm field nullable để code cũ tiếp tục chạy. B20/B21 labs chỉ dùng SQL builder và migration planner; module này mới thực thi SQL/Goose/GORM trên PostgreSQL.
 
-Tests thực tế bảo vệ tenant pagination, note join cùng ID ở hai tenants, GORM missing/canceled, rollback, concurrent replay, fingerprint/version conflict, original-result replay sau state mới và rollback state/idempotency khi INSERT outbox bị constraint error. Unit tests không chứng minh planner dùng index trên dữ liệu production: tự chạy EXPLAIN (ANALYZE, BUFFERS) trong DB disposable với volume đại diện để học tiếp.
+List/Joined đóng Rows và kiểm tra Rows.Err. Repository.Get chỉ đổi gorm.ErrRecordNotFound thành không có dữ liệu; canceled/timeout vẫn là lỗi. Pool giới hạn connections nhưng cần chọn số theo tải thật.
 
-## Giới hạn và hướng phát triển
+Apply giữ transaction cho state, replay result và outbox. Cùng tenant/key/payload trả lại kết quả cũ; payload khác trả conflict. Nếu insert outbox lỗi, state cũng rollback. Commit lỗi có thể chưa rõ kết quả; không retry write mù bằng key mới.
 
-B20/B21 default chỉ là SQL builder và migration policy planner. Module này thực thi SQL/ORM/migrations nhưng chưa có broker relay, consumer dedupe, lease, retention, poison-message xử lý hoặc exactly-once delivery. B25 in-memory store mất dữ liệu khi restart; PostgreSQL Apply lưu bền state + event intent, chưa publish event. Relay crash sau publish trước mark sent vẫn tạo duplicate; consumer cần stable event ID và idempotent handling.
+## Giới hạn
 
-B24 default dùng encoding/json cho JSON-form YAML subset. `ParseYAML` ở đây dùng yaml.v3 `KnownFields(true)`, từ chối multi-document, áp env override và validate timeout/URL/environment; `TestYAML` chạy được không cần DSN. Nó không có filesystem watcher hoặc resource reload lifecycle. Không dùng JSON parser default để tuyên bố đã hỗ trợ YAML block syntax.
+Chưa có worker gửi outbox ra broker. Lưu event bền vững không tự làm delivery thành exactly-once. Code B25 in-memory mất state khi restart; module PostgreSQL này mới lưu bằng database.
 
-## Nguồn chính thức
+ParseYAML dùng yaml.v3, báo unknown fields, từ chối nhiều documents và validate trước dùng. JSON parser ở lab B24 chỉ đọc JSON-form YAML, không đọc đầy đủ YAML block syntax.
+
+## Đọc thêm
 
 - [database/sql](https://pkg.go.dev/database/sql)
 - [Transactions](https://go.dev/doc/database/execute-transactions)
-- [pgx stdlib](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib)
 - [GORM error handling](https://gorm.io/docs/error_handling.html)
 - [Goose provider](https://pressly.github.io/goose/documentation/provider/)
-- [Goose embedded migrations](https://pressly.github.io/goose/blog/2021/embed-sql-migrations/)
-- [PostgreSQL multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
 - [YAML v3](https://pkg.go.dev/gopkg.in/yaml.v3)

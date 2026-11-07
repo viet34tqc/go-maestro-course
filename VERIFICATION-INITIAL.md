@@ -1,5 +1,7 @@
 # Verification ban đầu — 48 bài — 2026-11-03
 
+Tài liệu lưu lại quá trình biên soạn; bạn không cần đọc để học. Bắt đầu ở [lộ trình](LEARNING-PATH.md).
+
 Historical report của bản trước mở rộng; xem [verification hiện tại](VERIFICATION.md) cho 82 bài.
 
 ## Bản học liệu được kiểm chứng

@@ -1,5 +1,7 @@
 # Thiết kế bộ học liệu Go và Maestro
 
+Tài liệu lưu lại quá trình biên soạn; bạn không cần đọc để học. Bắt đầu ở [lộ trình](LEARNING-PATH.md).
+
 Tài liệu này ghi thiết kế **48 bài ban đầu**. Bản mở rộng theo 50 mục của người học được mô tả ở [EXPANSION-PLAN.md](EXPANSION-PLAN.md), [crosswalk](OUTLINE-CROSSWALK.md) và [update notes](UPDATE-NOTES.md); tổng hiện tại 82 bài, bốn lesson modules cùng capstone và optional integrations.
 
 Ngày: 2026-11-03. Destination: `/home/viet/Desktop/go-maestro-course`; staging kiểm chứng ở `/tmp/go-maestro-course-staging`. Phạm vi được người học chọn: toàn bộ Go idioms, Go project engineering và Maestro architecture đã trao đổi.
