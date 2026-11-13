@@ -43,4 +43,79 @@ Chốt requirements sớm giúp tránh làm thừa, nhưng không có nghĩa đ�
 
 ## Thực hành
 
-Mở [bài tập](BAI-TAP.md), tự giải thích lựa chọn rồi đối chiếu [lời giải](LOI-GIAI.md). Với câu hỏi thiết kế, đáp án là một phương án có giả định rõ ràng; phương án khác vẫn có thể đúng nếu đáp ứng requirements.
+Mở [bài tập](BAI-HOC.md#exercises), tự giải thích lựa chọn rồi đối chiếu [lời giải](BAI-HOC.md#solutions). Với câu hỏi thiết kế, đáp án là một phương án có giả định rõ ràng; phương án khác vẫn có thể đúng nếu đáp ứng requirements.
+
+<a id="exercises"></a>
+
+## 6. Exercises
+
+1. Viết 3 functional requirements và 3 non-functional requirements cho API quản lý devices. Mỗi non-functional requirement phải có cách đo.
+2. Implement `MeetsLatency(samples []int, thresholdMS int, requiredRatio float64) bool`: mẫu phải không rỗng, threshold không âm, ratio thuộc (0,1], mọi latency không âm. Trả true khi tỷ lệ mẫu không vượt threshold đạt requiredRatio; input sai trả false.
+3. Vì sao kết quả tốt trên 5 requests chưa chứng minh API chịu được peak load?
+
+### Tiêu chí hoàn thành
+
+Giữ đúng contract của hàm; giải thích ít nhất một điều kiện biên. Với phần thiết kế, ghi giả định, lựa chọn, phương án khác và tình huống làm lựa chọn hiện tại không còn phù hợp. Không cần cài service hoặc tạo file để trả lời.
+
+<a id="solutions"></a>
+
+## 7. Solutions
+
+Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+
+<details>
+<summary>Xem lời giải và code đầy đủ</summary>
+
+<!-- BEGIN SOLUTIONS -->
+
+### Cách suy nghĩ và đáp án
+
+Một bộ yêu cầu có thể là: tạo device, đổi tên và liệt kê theo tenant. Mục tiêu vận hành minh họa: 95% API đọc dưới 300 ms tại 500 RPS, không mất một write đã báo thành công khi process restart, và restore được bản backup trong 30 phút. Các con số là giả định cho bài học, cần được xác nhận với người dùng và vận hành.
+
+Hàm bài tập chỉ kiểm tra một tập samples, không đo capacity. Năm requests có thể không tạo contention hoặc làm đầy pool; để chứng minh peak load cần workload đại diện, thời gian đo đủ dài và quan sát errors cùng resource usage.
+
+### Code lời giải đầy đủ
+
+#### `go.mod`
+
+```text
+module example.com/study/session083
+
+go 1.25.0
+```
+
+#### `solution.go`
+
+```go
+package solution
+
+func MeetsLatency(samples []int, thresholdMS int, requiredRatio float64) bool {
+    if len(samples)==0 || thresholdMS<0 || !(requiredRatio>0 && requiredRatio<=1) { return false }
+    good:=0
+    for _, ms:=range samples { if ms<0 { return false }; if ms<=thresholdMS { good++ } }
+    return float64(good)/float64(len(samples)) >= requiredRatio
+}
+```
+
+### Tests
+
+#### `solution_test.go`
+
+```go
+package solution
+import (
+    "testing"
+)
+func TestSolution(t *testing.T) {
+if !MeetsLatency([]int{100,200,400},300,0.6) { t.Fatal("expected pass") }
+if MeetsLatency(nil,300,0.9) || MeetsLatency([]int{-1},300,0.9) { t.Fatal("invalid samples") }
+}
+```
+
+### Đọc và chạy thử
+
+Đọc assertions để biết mỗi input cần cho kết quả gì. Nếu muốn chạy, tự lưu ba khối trên theo đúng tên trong một thư mục trống rồi chạy `go test ./...`. Đây là test cho hàm nhỏ trong bài, không phải load test hay bằng chứng hệ thống đã đạt SLO.
+
+<!-- END SOLUTIONS -->
+
+</details>

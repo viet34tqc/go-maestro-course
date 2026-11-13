@@ -1,5 +1,7 @@
 # Kiểm tra bộ Go/backend/system design — 2026-11-13
 
+> Ghi chú về bố cục: bài tập và lời giải hiện đã gộp vào BAI-HOC.md của từng session. Các ghi nhận số file hoặc cấu trúc trước đây bên dưới là lịch sử kiểm tra; code được giữ nguyên khi gộp. Riêng script trích source đã được cập nhật theo bố cục mới.
+
 ## Phần đã chạy
 
 - Có 92 sessions; mỗi session có bài học, bài tập và lời giải.

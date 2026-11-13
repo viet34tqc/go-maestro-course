@@ -44,4 +44,79 @@ Kết quả storage mới là raw data cho 100.000 records/ngày, mỗi record 1
 
 ## Thực hành
 
-Mở [bài tập](BAI-TAP.md), tự giải thích lựa chọn rồi đối chiếu [lời giải](LOI-GIAI.md). Với câu hỏi thiết kế, đáp án là một phương án có giả định rõ ràng; phương án khác vẫn có thể đúng nếu đáp ứng requirements.
+Mở [bài tập](BAI-HOC.md#exercises), tự giải thích lựa chọn rồi đối chiếu [lời giải](BAI-HOC.md#solutions). Với câu hỏi thiết kế, đáp án là một phương án có giả định rõ ràng; phương án khác vẫn có thể đúng nếu đáp ứng requirements.
+
+<a id="exercises"></a>
+
+## 6. Exercises
+
+1. Với peak 1.200 RPS, một instance đo được 400 RPS và chỉ muốn sử dụng 75% mức đó, cần ít nhất bao nhiêu replicas đang khỏe?
+2. Implement `Replicas(peak, measuredCapacity int, utilization float64) (int,error)`. Peak không âm, capacity dương, utilization trong (0,1]. Dùng phép làm tròn lên; peak bằng 0 trả 0.
+3. Muốn chịu được việc mất một replica ngay tại peak, bạn bổ sung điều kiện nào?
+
+### Tiêu chí hoàn thành
+
+Giữ đúng contract của hàm; giải thích ít nhất một điều kiện biên. Với phần thiết kế, ghi giả định, lựa chọn, phương án khác và tình huống làm lựa chọn hiện tại không còn phù hợp. Không cần cài service hoặc tạo file để trả lời.
+
+<a id="solutions"></a>
+
+## 7. Solutions
+
+Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+
+<details>
+<summary>Xem lời giải và code đầy đủ</summary>
+
+<!-- BEGIN SOLUTIONS -->
+
+### Cách suy nghĩ và đáp án
+
+Capacity mục tiêu mỗi instance là 400 × 0,75 = 300 RPS. Cần ceil(1200/300) = 4 instances khỏe; để vẫn có 4 khi mất một, cần 5 trước khi sự cố xảy ra, giả sử tải phân phối đều và dependencies còn đủ capacity. Phép tính chưa tính thời gian autoscaling hoặc việc một vùng mất toàn bộ instances.
+
+### Code lời giải đầy đủ
+
+#### `go.mod`
+
+```text
+module example.com/study/session084
+
+go 1.25.0
+```
+
+#### `solution.go`
+
+```go
+package solution
+import (
+    "fmt"
+    "math"
+)
+
+func Replicas(peak, capacity int, utilization float64) (int,error) {
+    if peak<0 || capacity<=0 || !(utilization>0 && utilization<=1) { return 0,fmt.Errorf("invalid capacity inputs") }
+    return int(math.Ceil(float64(peak)/(float64(capacity)*utilization))),nil
+}
+```
+
+### Tests
+
+#### `solution_test.go`
+
+```go
+package solution
+import (
+    "testing"
+)
+func TestSolution(t *testing.T) {
+n,err:=Replicas(1200,400,0.75); if err!=nil || n!=4 { t.Fatal(n,err) }
+if _,err:=Replicas(10,0,0.75); err==nil { t.Fatal("capacity must be positive") }
+}
+```
+
+### Đọc và chạy thử
+
+Đọc assertions để biết mỗi input cần cho kết quả gì. Nếu muốn chạy, tự lưu ba khối trên theo đúng tên trong một thư mục trống rồi chạy `go test ./...`. Đây là test cho hàm nhỏ trong bài, không phải load test hay bằng chứng hệ thống đã đạt SLO.
+
+<!-- END SOLUTIONS -->
+
+</details>
