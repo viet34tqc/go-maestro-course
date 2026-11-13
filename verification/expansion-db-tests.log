@@ -1,7 +1,0 @@
-=== RUN   TestYAML
---- PASS: TestYAML (0.00s)
-=== RUN   TestPostgreSQL
---- PASS: TestPostgreSQL (0.15s)
-PASS
-ok  	example.com/go-maestro/database	1.176s
-?   	example.com/go-maestro/database/cmd/course-db	[no test files]
