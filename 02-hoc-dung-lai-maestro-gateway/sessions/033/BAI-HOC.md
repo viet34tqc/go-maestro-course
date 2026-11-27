@@ -1,5 +1,22 @@
 # Buổi 033 — Tạo business module từ contract đến registration
 
+[Epic: E06 — Nghiệp vụ và migration](../../epics/06-nghiep-vu-va-migration.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../032/BAI-HOC.md) · [Session tiếp](../034/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Đưa một chức năng nghiệp vụ mới lên Maestro từ contract đến serving RPC.
+
+**Người hướng dẫn phân tích:** Ta theo operation xuyên các boundary để không bỏ registration, tenant/capability hay mapping.
+
+**Quyết định và trade-off:** Dồn logic vào handler nhanh lúc đầu; tách domain/provider/delivery có wiring nhưng dễ giữ contract và test mỗi boundary.
+
+**Plan của bước này:** Chốt operation/acceptance → proto/domain → provider adapter → handler → register service/descriptor/route theo môi trường.
+
+**Nghiệm thu và điều cần quan sát:** Request sai tenant không gọi provider; module test pass chưa là operation đã phục vụ qua Envoy.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn có thể đi từ một operation trong OpenAPI đến protobuf, domain interface, provider adapter, handler và registration. Bạn nhận diện được chỗ nào là contract công khai, chỗ nào là business rule và chỗ nào chỉ thuộc deployment. Khi kết thúc bài, bạn có một module nhỏ có kiểm tra tenant trước khi gọi provider và biết chính xác những mảnh phải thêm để module xuất hiện qua Envoy.
@@ -60,7 +77,7 @@ Một module mới chỉ được coi là tích hợp khi codegen có thể lặ
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -90,12 +107,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

@@ -1,5 +1,22 @@
 # Buổi 036 — WebSocket, broadcast và quyền sở hữu subscription
 
+[Epic: E07 — Action và realtime](../../epics/07-action-va-realtime.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../035/BAI-HOC.md) · [Session tiếp](../037/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** UI nhận cập nhật đúng scope mà client chậm không làm tăng bộ nhớ vô hạn.
+
+**Người hướng dẫn phân tích:** Connection, subscription và business action có lifetime khác nhau; handshake thành công chưa cấp quyền cho mọi topic.
+
+**Quyết định và trade-off:** Polling đơn giản nhưng lặp request; stream cập nhật nhanh nhưng cần lifecycle/backpressure. Hub tự viết và transparent proxy có trách nhiệm khác nhau.
+
+**Plan của bước này:** Auth trước upgrade → validate scope → register subscription → một reader/writer và bounded queue → disconnect/cleanup.
+
+**Nghiệm thu và điều cần quan sát:** Concurrent writes, slow consumer và tenant sai được xử lý; WebSocket lab không đồng nghĩa proxy SockJS/STOMP production.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn dùng được Gorilla WebSocket với một reader, một writer, authentication trước upgrade, tenant-scoped subscription và queue có giới hạn. Bạn quyết định được khi nào disconnect slow consumer và phân biệt WebSocket delivery với broadcast fanout trong Maestro.
@@ -58,7 +75,7 @@ WebSocket proxy giúp giữ protocol của upstream; hub sở hữu protocol ri�
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -88,12 +105,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

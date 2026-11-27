@@ -1,5 +1,22 @@
 # Buổi 035 — Async action, idempotency, outbox và polling
 
+[Epic: E07 — Action và realtime](../../epics/07-action-va-realtime.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../034/BAI-HOC.md) · [Session tiếp](../036/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Thao tác dài cần status và retry có quy tắc sau khi HTTP request kết thúc.
+
+**Người hướng dẫn phân tích:** Accepted không phải completed; crash giữa DB và provider tạo kết quả không chắc chắn cần state/reconcile.
+
+**Quyết định và trade-off:** Chờ đồng bộ ít endpoint nhưng dễ timeout; action ID/outbox/polling thêm state nhưng tách request lifetime. Không hứa exactly-once thiết bị.
+
+**Plan của bước này:** Validate quyền/target/key → fingerprint → transaction action/outbox → worker dispatch/state → status scoped → xử lý retry/conflict.
+
+**Nghiệm thu và điều cần quan sát:** Retry cùng ý định, payload khác, terminal transition và tenant khác đều có case; timeout không chứng minh thiết bị chưa làm.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn thiết kế được action có lifecycle rõ ràng, deduplicate retry theo tenant và idempotency key, cập nhật trạng thái bằng version và giải thích được crash window giữa ghi database với gửi command. Bạn xây dựng được polling không rò dữ liệu tenant khác và phân biệt delivery ít nhất một lần với thực thi đúng một lần.
@@ -57,7 +74,7 @@ Polling dễ triển khai và khôi phục sau disconnect. WebSocket giúp cập
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -87,12 +104,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

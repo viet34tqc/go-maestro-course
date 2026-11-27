@@ -1,5 +1,22 @@
 # Buổi 031 — Goose, GORM và transaction: optimistic lock, idempotency, outbox
 
+[Epic: E05 — Dữ liệu và tích hợp](../../epics/05-du-lieu-va-tich-hop.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../030/BAI-HOC.md) · [Session tiếp](../032/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Cập nhật đồng thời, retry và thay schema không được tạo trạng thái dở dang.
+
+**Người hướng dẫn phân tích:** Version check, idempotency record và outbox phải được xét cùng transaction; ORM không thay invariant.
+
+**Quyết định và trade-off:** Ghi từng bước ít code nhưng crash window; transaction/outbox thêm schema/worker nhưng giữ nhóm thay đổi nhất quán trong DB.
+
+**Plan của bước này:** Migration versioned → repository → update có expected version → kiểm fingerprint → ghi outbox cùng transaction → test rollback.
+
+**Nghiệm thu và điều cần quan sát:** Stale version/key khác payload bị conflict; lỗi bước cuối rollback; external delivery vẫn có thể lặp.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn chạy được migration có version bằng Goose, dùng GORM với PostgreSQL driver thật và phân biệt record-not-found với database error. Bạn thiết kế được transaction ghi trạng thái, kết quả idempotency và outbox cùng nhau, đồng thời kiểm tra stale version, key dùng lại với payload khác và rollback khi bước cuối thất bại.
@@ -57,9 +74,9 @@ Idempotency record cần retention policy phù hợp retry window. Xóa quá s�
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Chạy Goose Up hai lần trên database lab; lần sau không được tạo lại schema.
 2. Implement Repository.Get bằng GORM với tenant predicate; phân biệt nil record và error.
@@ -78,12 +95,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

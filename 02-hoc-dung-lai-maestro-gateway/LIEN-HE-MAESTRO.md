@@ -45,3 +45,8 @@ Tên folders chỉ giúp tìm điểm bắt đầu. Khi đánh giá một behavi
 Chỉ thêm một thành phần khi bạn nêu được requirement cần nó và cách kiểm tra nó. Ví dụ, khi cần public HTTP contract và internal gRPC, triển khai protobuf service, generated client/server rồi kiểm thử cả đường gRPC và transcoding. Khi cần session dùng chung qua replicas, thiết kế Redis scope, expiration và refresh coordination. Khi cần cập nhật routes độc lập với backend releases, đi tiếp tới service registration, descriptors và xDS snapshots.
 
 Các bước ấy có chi phí vận hành và failure modes riêng. Học cách nêu điều kiện luôn đúng, viết test ở boundary và quan sát request thật giúp bạn tiến từ bản học này tới hệ thống lớn hơn mà vẫn biết phần nào đã được chứng minh.
+
+
+## Theo từng flow qua code sản phẩm
+
+[Bản đồ luồng bên trong Maestro](LUONG-BEN-TRONG-MAESTRO.md) dẫn tới 10 walkthrough có code source inline. Phần này theo các implementation cụ thể trong checkout; đối chiếu với [phạm vi/parity của bộ học](PHAM-VI-VA-PARITY.md) để phân biệt flow sản phẩm với code minh họa trong sessions.

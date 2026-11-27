@@ -1,5 +1,22 @@
 # Buổi 028 — Refresh, logout và revocation khi có nhiều replica
 
+[Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../027/BAI-HOC.md) · [Session tiếp](../029/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Refresh/logout phải đúng khi nhiều replica cùng xử lý một session.
+
+**Người hướng dẫn phân tích:** Mutex local không đồng bộ hai process. Lease còn phải chống owner cũ ghi kết quả sau hết hạn hoặc sau logout.
+
+**Quyết định và trade-off:** Khóa local ít latency nhưng sai scope; Redis lease/CAS tăng logic và roundtrip, đổi lại kiểm được quyền commit refresh.
+
+**Plan của bước này:** Acquire lease → gọi IdP → kiểm owner/old value/TTL → CAS token mới → release đúng owner → logout/revoke.
+
+**Nghiệm thu và điều cần quan sát:** Refresh đang chạy không làm sống lại session đã logout; test concurrency điều phối bằng signal thay vì sleep may rủi.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn giải thích được vì sao mutex trong một process không ngăn hai replica cùng dùng một refresh token đang rotation. Bạn triển khai được lease Redis có owner, compare-and-set khi ghi token mới và logout không bị refresh đang chạy làm sống lại session. Bạn viết được test điều phối concurrency bằng channel thay vì dựa vào sleep may rủi.
@@ -44,9 +61,9 @@ TTL lease cần lớn hơn timeout token exchange trong điều kiện bình th�
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Vẽ timeline hai replica cùng thấy refresh token cũ; chỉ rõ vì sao mutex process không đủ.
 2. Implement SetNX owner lease và unlock có kiểm tra owner bằng Lua.
@@ -64,12 +81,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

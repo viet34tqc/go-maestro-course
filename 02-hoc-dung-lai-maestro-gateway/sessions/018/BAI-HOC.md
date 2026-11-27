@@ -1,6 +1,23 @@
 # Buổi 018 — gRPC thật: registration, interceptor và deadline
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Epic: E03 — Gateway và nhiều service](../../epics/03-gateway-va-nhieu-service.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../017/BAI-HOC.md) · [Session tiếp](../019/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Backend phải nhận RPC, xử lý deadline và có boundary chung cho cross-cutting logic.
+
+**Người hướng dẫn phân tích:** Use case đã có; server gRPC thêm registration, metadata/interceptor và quản lý lifetime request.
+
+**Quyết định và trade-off:** Copy checks vào mỗi RPC dễ lệch; interceptor tập trung policy chung, đổi lại phải xác định đúng thứ tự. Business validation vẫn ở use case.
+
+**Plan của bước này:** Tạo server/service → register → thêm interceptor/deadline → gọi client test → kiểm status/cancel → stop server.
+
+**Nghiệm thu và điều cần quan sát:** RPC registration đúng; deadline và metadata đi đúng đường. Bufconn pass chưa chứng minh HTTP xuyên Envoy.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Thời lượng gợi ý: 90–130 phút. Go 1.25 trở lên. Lab 017–023 độc lập; chỉ buổi 024 là bộ source transport ghép. Không chép các package solution riêng vào cùng thư mục.
 
@@ -87,13 +104,13 @@ Unary interceptor gọn và dùng chung được, nhưng streaming RPC cần str
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Cài Tenant interceptor và Health.Check. Chạy real generated client qua bufconn; không gọi thẳng method để thay integration test. Từ chối metadata vắng, trả Serving cho course, NotFound cho tên khác và DeadlineExceeded cho slow. Ghi rõ tenant-a là dữ liệu fixture, không phải identity đã xác minh.
 
-Làm trong thư mục trống riêng, lưu file theo tiêu đề và tự cài implementation trước khi mở lời giải. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
+Nếu muốn chạy, tạo thư mục trống riêng và lấy implementation từ mục 7 theo đúng tên file. Có thể đọc code ngay để theo dõi cách dựng. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
 
 Các bước thực hành:
 
@@ -109,16 +126,16 @@ Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) 
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) xử lý identity→tenant→Service.Get→provider/cache bằng net/http. Buổi 018 bổ sung lớp **gRPC thật: registration, interceptor và deadline**; [milestone 024](../../MILESTONE-TRANSPORT.md) dùng cơ chế này trên đường HTTP→Envoy→gRPC hoặc đường registration→xDS. Điểm nối nghiệp vụ là DeviceServer.Lookup; bài lab riêng không tự động cài vào process tích hợp.
 

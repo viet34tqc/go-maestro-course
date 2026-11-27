@@ -1,5 +1,22 @@
 # Buổi 025 — OAuth2, OpenID Connect và Keycloak: đăng nhập có bằng chứng
 
+[Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../024/BAI-HOC.md) · [Session tiếp](../026/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Người dùng đăng nhập bằng hệ thống danh tính có sẵn.
+
+**Người hướng dẫn phân tích:** Callback phải gắn đúng login attempt và token phải dành cho ứng dụng; redirect thành công chưa chứng minh identity.
+
+**Quyết định và trade-off:** Tự quản mật khẩu tăng trách nhiệm bảo mật; OIDC dùng IdP nhưng cần protocol state/nonce/PKCE và cấu hình tin cậy.
+
+**Plan của bước này:** Discovery/config → tạo login attempt → redirect → nhận callback → kiểm state/nonce và token → dọn pending state.
+
+**Nghiệm thu và điều cần quan sát:** Callback giả/replay hoặc sai issuer không tạo session; fake IdP test khác với login Keycloak thật.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Sau buổi này, bạn giải thích được vì sao OAuth2 authorization code không tự chứng minh người dùng là ai, còn OIDC bổ sung ID token để client xác thực phiên đăng nhập. Bạn dựng được authorization URL bằng `oauth2.Config`, dùng S256 PKCE, lưu state một lần và kiểm tra nonce sau khi thư viện xác minh ID token. Bạn cũng phân biệt được test protocol với đăng nhập qua một Keycloak đang chạy.
@@ -47,9 +64,9 @@ Lab kiểm tra HTTPS cho issuer và callback để tránh vô tình gửi code h
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Vẽ sequence diagram browser, gateway và Keycloak, đánh dấu nơi tạo state/nonce/verifier và nơi giữ từng giá trị.
 2. Tạo module từ lời giải rồi viết lại LoginURL bằng oauth2; không tự nối URL query bằng chuỗi.
@@ -67,12 +84,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

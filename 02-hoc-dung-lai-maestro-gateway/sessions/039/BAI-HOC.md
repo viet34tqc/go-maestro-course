@@ -1,5 +1,22 @@
 # Buổi 039 — Kubernetes, CI và artifact có thể tái tạo
 
+[Epic: E08 — Vận hành và nghiệm thu](../../epics/08-van-hanh-va-nghiem-thu.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../038/BAI-HOC.md) · [Session tiếp](../040/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Release phải xác định được binary/descriptor/config và dừng service có budget.
+
+**Người hướng dẫn phân tích:** CI root có thể bỏ sót Go module; manifest đúng cú pháp chưa chứng minh rollout và schema compatibility.
+
+**Quyết định và trade-off:** Build lúc deploy khó tái lập; promote immutable artifact thêm quản lý digest nhưng biết chính xác bản chạy. Probes/drain thêm config để rollout có kiểm soát.
+
+**Plan của bước này:** Pin toolchain/codegen → kiểm drift → test từng module → build/tag digest → manifests/probes/resources → rollout/recovery checks.
+
+**Nghiệm thu và điều cần quan sát:** Ghi codegen/test/build và rollout riêng; rollback image không tự đảo migration hay side effect bên ngoài.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn viết được Deployment có resource budget, probes, non-root container và thời gian drain. Bạn tổ chức CI kiểm tra codegen drift, test, build artifact và ghi digest, đồng thời phân biệt test HTTP drain với rollout Kubernetes thực tế.
@@ -47,7 +64,7 @@ Một binary có cùng source chưa chắc có cùng hash nếu toolchain và de
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -77,12 +94,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

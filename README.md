@@ -10,19 +10,19 @@ Phần này đi từ cách Go hoạt động tới cách tổ chức backend và
 
 Có 92 sessions, sắp theo prerequisites. Mỗi session chỉ có một `BAI-HOC.md`, gồm lý thuyết, code mẫu, Exercises và Solutions. [Session đầu tiên](01-ly-thuyet-ky-thuat/sessions/001/BAI-HOC.md) bắt đầu từ syntax và scope; nhóm system design bắt đầu ở [session 083](01-ly-thuyet-ky-thuat/sessions/083/BAI-HOC.md).
 
-## 2. Học dựng lại Maestro Gateway bằng Go
+## 2. Được hướng dẫn dựng Maestro từ requirement đến triển khai
 
-Mở [lộ trình dựng Maestro Gateway](02-hoc-dung-lai-maestro-gateway/README.md).
+Bắt đầu từ [đề bài toàn dự án](02-hoc-dung-lai-maestro-gateway/DE-BAI-DU-AN.md), sau đó theo [8 epic](02-hoc-dung-lai-maestro-gateway/epics/README.md). Người hướng dẫn phân tích requirement, làm rõ phạm vi, chia story/task, so phương án/trade-off, lên plan rồi dẫn tới code và nghiệm thu.
 
-Phần này có **40 sessions**, chia thành HTTP foundation, transport/control plane, identity/data và business/vận hành. Mỗi session gộp bài học, code mẫu, bài tập và code lời giải trong một file `BAI-HOC.md`; phần Solutions được thu gọn.
+Phần này giữ **40 session** có implementation/test/config để đọc ngay; tự code là tùy chọn. Mỗi session có phần nối requirement với quyết định hiện tại. Xem [mục lục phần 02](02-hoc-dung-lai-maestro-gateway/README.md), [bản đồ 40 session](02-hoc-dung-lai-maestro-gateway/LO-TRINH-40-SESSION.md) và [cách ghép milestone](02-hoc-dung-lai-maestro-gateway/CACH-GHEP-CAC-MILESTONE.md).
 
-Bắt đầu từ domain model, provider interfaces, tenant routing, HTTP adapters, cache và shutdown. Sau đó dựng Protobuf/gRPC, Envoy/xDS, OIDC/JWT, Redis session, ext_authz, PostgreSQL, migrations, workflows và observability. Compose/Kubernetes/CI và acceptance có hướng dẫn riêng để tiếp tục kiểm chứng runtime.
+[Kiến trúc hệ thống](02-hoc-dung-lai-maestro-gateway/KIEN-TRUC-HE-THONG-MAESTRO.md), [tài liệu dịch](02-hoc-dung-lai-maestro-gateway/tai-lieu-maestro/README.md) và [scope/parity](02-hoc-dung-lai-maestro-gateway/PHAM-VI-VA-PARITY.md) dùng để đối chiếu. Requirement học tập được biên soạn lại từ hệ hiện có, không đại diện lịch sử yêu cầu gốc. Các lab/mốc chưa phải bản thay thế đầy đủ Maestro production.
 
-Mở [lộ trình 40 sessions](02-hoc-dung-lai-maestro-gateway/LO-TRINH-40-SESSION.md) và [cách ghép các milestone](02-hoc-dung-lai-maestro-gateway/CACH-GHEP-CAC-MILESTONE.md). Code thực hành dùng dữ liệu và fixtures riêng, không cần credentials của repository. [Bảng phạm vi và parity](02-hoc-dung-lai-maestro-gateway/PHAM-VI-VA-PARITY.md) phân biệt các cơ chế đã học với toàn bộ API của Maestro hiện tại; bộ học chưa phải bản thay thế production.
+## Cách đọc phần 01 và phần 02
 
-Bạn có thể đọc phần lý thuyết và làm session thực hành tương ứng song song. Hãy theo dõi vì sao một kỹ thuật được thêm vào gateway, điều kiện nào nó bảo vệ và test nào giúp kiểm tra điều kiện ấy.
+**Phần 02:** theo đề bài → epic → session. Mở mục 7 (hướng dẫn/code) ngay khi muốn; mục 6 là phạm vi triển khai để theo dõi.
 
-## Cách học một session
+**Phần 01** giữ cách học lý thuyết hiện tại:
 
 1. Đọc Learning objectives để biết mình cần hiểu gì.
 2. Đọc Fundamental concepts và Mental model, rồi tự kể lại cơ chế bằng lời của mình.
@@ -33,4 +33,9 @@ Bạn có thể đọc phần lý thuyết và làm session thực hành tương
 Mỗi session là một đơn vị kiến thức, không bắt buộc hoàn thành trong một ngày. Nếu chưa có thời gian thực hành, bạn có thể đọc toàn bộ bằng Markdown. Khi muốn chạy code, tự tạo thư mục thực hành theo hướng dẫn trong bài; không cần dựng môi trường của repository đang làm việc.
 
 
-Mỗi session hiện dùng một file BAI-HOC.md. Bài tập ở mục 6. Exercises; lời giải và code đầy đủ ở mục 7. Solutions, trong phần thu gọn. Khi chép source để chạy, chỉ lấy các code blocks thuộc Solutions của session tương ứng; code mẫu và starter trong các mục trước có thể chưa đầy đủ. Các snapshot và milestone vẫn là tài liệu riêng.
+Mỗi session dùng một file BAI-HOC.md. Phần 01 giữ Exercises/Solutions; phần 02 dùng “Phạm vi triển khai và tiêu chí nghiệm thu” / “Hướng dẫn triển khai và code đầy đủ”. Khi chạy code, chỉ lấy named code blocks ở mục 7 của đúng session; các ví dụ/starter trước đó có thể chưa đủ. Các snapshot và milestone giữ source tổng hợp riêng.
+
+
+## Luồng xử lý bên trong Maestro
+
+Đọc [bản đồ và 10 bài flow Maestro](02-hoc-dung-lai-maestro-gateway/LUONG-BEN-TRONG-MAESTRO.md). Các bài nằm cùng phần dựng Maestro, gồm sơ đồ, code thật inline, logic xử lý và lý do thiết kế.

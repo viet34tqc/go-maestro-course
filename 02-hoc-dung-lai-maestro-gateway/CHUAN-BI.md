@@ -1,6 +1,6 @@
 # Chuẩn bị và quy ước thực hành
 
-> Mỗi session hiện gộp vào một BAI-HOC.md. Khi lấy source tổng hợp từ session, mở **7. Solutions** và chỉ chép các code blocks có tên file trong phần đó; không chép code mẫu hoặc starter của phần Exercises. Source nằm trực tiếp trong milestone hoặc snapshot thì chép theo hướng dẫn của chính tài liệu ấy.
+> Mỗi session hiện gộp vào một BAI-HOC.md. Khi lấy source tổng hợp từ session, mở **7. Hướng dẫn triển khai và code đầy đủ** và chỉ chép các code blocks có tên file trong phần đó; không chép code mẫu hoặc starter của mục 6 (phạm vi triển khai). Source nằm trực tiếp trong milestone hoặc snapshot thì chép theo hướng dẫn của chính tài liệu ấy.
 
 [Mục lục](README.md) · [Ứng dụng cuối](UNG-DUNG-HOAN-CHINH.md)
 
@@ -44,9 +44,9 @@ Nếu toolchain/nền tảng không hỗ trợ race detector, bỏ `-race` để
 | Composition root | Nơi tạo concrete dependencies và nối thành ứng dụng |
 | Data plane / control plane | Xử lý traffic / cấp cấu hình điều khiển traffic |
 
-## Nhịp học đề nghị
+## Nhịp học có người hướng dẫn
 
-Đọc objectives và tình huống, vẽ input/output, rồi đọc worked test để biết hành vi cần đạt. Viết implementation riêng trước khi mở đáp án. Khi test pass, cố ý đổi input ở một boundary và dự đoán kết quả. Cuối buổi, tìm integration map trong source snapshot để thấy cơ chế học riêng xuất hiện trong flow thật.
+Đọc [đề bài dự án](DE-BAI-DU-AN.md), rồi [epic tương ứng](epics/README.md): người hướng dẫn làm mẫu requirement → phân tích → chia việc → trade-off → plan. Trong session, đọc mục 0 rồi theo giải thích và code đầy đủ ở mục 7 ngay. Mục 6 liệt kê phạm vi/tiêu chí để theo dõi; không bắt buộc tự làm trước. Khi muốn chạy, lấy đúng source của lab/milestone; khi chỉ đọc, lần theo một acceptance case xuyên input, nhánh xử lý và assertion.
 
 Trước buổi 16, bạn nên nói được năm câu: tenant đến từ đâu; key gồm những gì; caller hủy thì ai dừng; ai đóng response body; sau BeginDrain điều gì còn được phép hoàn tất. Nếu chưa rõ, quay lại lab tương ứng thay vì chép snapshot lớn hơn.
 

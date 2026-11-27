@@ -1,8 +1,25 @@
 # Buổi 03 — Provider port và fake để thử nghiệp vụ không cần mạng
 
+[Epic: E01 — Tra cứu đúng thiết bị](../../epics/01-tra-cuu-thiet-bi.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../002/BAI-HOC.md) · [Session tiếp](../004/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Có thể thay nguồn lấy device và thử lỗi mà không cần AO thật.
+
+**Người hướng dẫn phân tích:** Use case chỉ cần hành vi Fetch; URL, token và JSON provider không phải dữ kiện để quyết định đúng device.
+
+**Quyết định và trade-off:** Fake qua interface giúp test nhanh nhưng không chứng minh serialization hay network. Ta dùng fake ở boundary nghiệp vụ, để HTTP tests ở bài sau.
+
+**Plan của bước này:** Liệt kê input/output của Fetch → định nghĩa interface nhỏ → tạo fake có dữ liệu/lỗi → truyền context → nối vào use case.
+
+**Nghiệm thu và điều cần quan sát:** Test kiểm dữ liệu, lỗi và cancellation; fake pass chưa có nghĩa adapter AO chạy đúng.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 > Session này thuộc chặng HTTP foundation 001–016. “Ứng dụng cuối” trong chặng này là snapshot HTTP; các tầng gRPC/xDS, identity/data và vận hành được học tiếp ở 017–040. Xem [lộ trình mở rộng](../../LO-TRINH-40-SESSION.md).
 
-[Mục lục](../../README.md) · [Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions)
+[Mục lục](../../README.md) · [Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions)
 
 Thời lượng gợi ý: 75–110 phút. Đây là một focused implementation lab độc lập; module của buổi này không import file của buổi khác. Sau khi làm, dùng integration map để tìm cơ chế tương ứng trong gateway cuối.
 
@@ -26,7 +43,7 @@ Port là lời hứa “tôi cần tìm device theo ID”, fake là một cuốn
 
 ## 4. Worked examples
 
-Đoạn dưới là file `solution_test.go` đầy đủ, chạy cùng implementation của buổi này trong [lời giải](BAI-HOC.md#solutions). Trước khi xem implementation, hãy đọc input và điều kiện lỗi để dự đoán hành vi. Đây cũng là bộ acceptance test cho bài tập; không cần tài khoản provider hoặc repository source.
+Đoạn dưới là file `solution_test.go` đầy đủ, chạy cùng implementation của buổi này trong [lời giải](BAI-HOC.md#solutions). Đọc input và điều kiện lỗi cùng implementation để thấy từng yêu cầu được kiểm chứng thế nào. Đây cũng là bộ acceptance test cho bài tập; không cần tài khoản provider hoặc repository source.
 
 ```go
 package solution
@@ -73,23 +90,23 @@ Provider trong `domain.go` là port; fake trong tests của snapshot giúp thử
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### Sản phẩm cần hoàn thành
 
 Một module Go riêng gồm `go.mod`, `solution.go` và `solution_test.go`. Không chép source của buổi trước vào module này. Các type lặp tên là chủ ý để từng lab có thể đọc và kiểm tra độc lập.
 
-### Yêu cầu thực hành
+### Nội dung sẽ được hướng dẫn
 
 Viết Provider, FakeProvider và DisplayName. Kiểm tra success, missing, lỗi được truyền nguyên và context đã canceled. Không dùng time.Sleep để tạo lỗi cancellation.
 
-Dùng nguyên bộ acceptance test trong worked example của [bài học](BAI-HOC.md). Viết implementation trước khi mở lời giải; không thay assertion chỉ để có kết quả xanh.
+Dùng nguyên bộ acceptance test trong worked example của [bài học](BAI-HOC.md). Theo dõi implementation cùng bộ test; không thay assertion chỉ để có kết quả xanh. Nếu muốn tự viết lại sau khi đọc, dùng cùng tiêu chí nghiệm thu.
 
-### Gợi ý theo mức
+### Cách theo dõi hướng dẫn
 
 1. Liệt kê input, output và invariant: trường hợp nào phải thành công, trường hợp nào phải lỗi, dữ liệu hoặc tài nguyên nào không được dùng chung.
 2. Tìm đúng ranh giới đang học. Hãy giữ HTTP, identity, cache và context ở đúng nơi thay vì cho một function làm tất cả.
-3. Đọc phần “Từng bước giải” đầu đáp án rồi tự viết tiếp. Nếu vẫn vướng, so một function tại một thời điểm thay vì chép cả file ngay.
+3. Đọc phần “Từng bước giải” ở mục 7, rồi theo từng function để nối requirement với code. Không cần tự viết trước khi xem hướng dẫn.
 
 ### Tiêu chí nghiệm thu
 
@@ -99,12 +116,12 @@ Viết thêm ba câu: ranh giới nào được kiểm tra, lỗi nào chưa đ�
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

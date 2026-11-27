@@ -1,10 +1,14 @@
 # Cách ghép các milestone
 
-> Mỗi session hiện gộp vào một BAI-HOC.md. Khi lấy source tổng hợp từ session, mở **7. Solutions** và chỉ chép các code blocks có tên file trong phần đó; không chép code mẫu hoặc starter của phần Exercises. Source nằm trực tiếp trong milestone hoặc snapshot thì chép theo hướng dẫn của chính tài liệu ấy.
+> Mỗi session hiện gộp vào một BAI-HOC.md. Khi lấy source tổng hợp từ session, mở **7. Hướng dẫn triển khai và code đầy đủ** và chỉ chép các code blocks có tên file trong phần đó; không chép code mẫu hoặc starter của mục 6 (phạm vi triển khai). Source nằm trực tiếp trong milestone hoặc snapshot thì chép theo hướng dẫn của chính tài liệu ấy.
 
 [Mục lục](README.md) · [Transport](MILESTONE-TRANSPORT.md) · [Identity/data](sessions/032/MILESTONE-IDENTITY-DATA.md) · [System](MILESTONE-SYSTEM.md)
 
 Các buổi học dùng lab riêng để bạn tập trung vào một vấn đề. Source tổng hợp giúp nối các cơ chế thành chương trình; đừng chép toàn bộ code của mọi buổi vào một module.
+
+## Liên hệ với lộ trình epic
+
+Theo [8 epic](epics/README.md) để hiểu requirement và thứ tự quyết định; tài liệu này chỉ hướng dẫn ghép source khi muốn chạy. E01–E02 → foundation, E03 → transport/bridge, E04–E05 → identity/data, E06–E08 → business/system. Bạn có thể đọc hướng dẫn/code trực tiếp mà không cần tự hoàn thành bài tập trước.
 
 ## Workspace khi muốn chạy code
 

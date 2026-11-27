@@ -1,6 +1,23 @@
 # Buổi 017 — Protocol Buffers: schema, codegen và presence
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Epic: E03 — Gateway và nhiều service](../../epics/03-gateway-va-nhieu-service.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../016/BAI-HOC.md) · [Session tiếp](../018/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** HTTP công khai và backend nội bộ cần cùng hiểu dữ liệu, kể cả field bị bỏ trống.
+
+**Người hướng dẫn phân tích:** Ta xác định schema/presence trước codegen để không làm default của protobuf thay đổi ý nghĩa API.
+
+**Quyết định và trade-off:** JSON tự do linh hoạt; protobuf typed cần toolchain/generated artifacts nhưng phát hiện sai schema rõ hơn. Lab chọn proto để nối kiến trúc Maestro.
+
+**Plan của bước này:** Chốt messages/service → optional cho field cần presence → chạy generator theo bài → đọc generated API → marshal/roundtrip test.
+
+**Nghiệm thu và điều cần quan sát:** Omitted khác explicit false/zero theo contract; generated code/descriptor xuất phát cùng schema.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Thời lượng gợi ý: 90–130 phút. Go 1.25 trở lên. Lab 017–023 độc lập; chỉ buổi 024 là bộ source transport ghép. Không chép các package solution riêng vào cùng thư mục.
 
@@ -64,13 +81,13 @@ Dynamic descriptor thuận tiện khi đang viết tooling hoặc transcoder, nh
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Viết Request(limit *int32) ([]byte,error) bằng protobuf runtime thật. Không tự nối JSON. Giữ trường limit optional, có synthetic oneof hợp lệ. Test phải chứng minh nil không có key, con trỏ đến 0 có key; mọi lỗi tạo descriptor hoặc marshal đều được trả về. Sau đó chỉ ra lệnh tạo Go message, gRPC stub và descriptor closure trong milestone.
 
-Làm trong thư mục trống riêng, lưu file theo tiêu đề và tự cài implementation trước khi mở lời giải. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
+Nếu muốn chạy, tạo thư mục trống riêng và lấy implementation từ mục 7 theo đúng tên file. Có thể đọc code ngay để theo dõi cách dựng. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
 
 Các bước thực hành:
 
@@ -86,16 +103,16 @@ Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) 
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) xử lý identity→tenant→Service.Get→provider/cache bằng net/http. Buổi 017 bổ sung lớp **Protocol Buffers: schema, codegen và presence**; [milestone 024](../../MILESTONE-TRANSPORT.md) dùng cơ chế này trên đường HTTP→Envoy→gRPC hoặc đường registration→xDS. Điểm nối nghiệp vụ là DeviceServer.Lookup; bài lab riêng không tự động cài vào process tích hợp.
 

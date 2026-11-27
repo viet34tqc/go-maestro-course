@@ -1,5 +1,22 @@
 # Buổi 029 — Authorization theo role, tenant và resource qua Envoy ext_authz
 
+[Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../028/BAI-HOC.md) · [Session tiếp](../030/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Có danh tính hợp lệ vẫn phải bị từ chối nếu thiếu quyền trên operation/resource.
+
+**Người hướng dẫn phân tích:** Ta phân tích principal, method và resource scope trước khi viết ext_authz response.
+
+**Quyết định và trade-off:** Chỉ role check dễ làm nhưng bỏ tenant/resource; PDP có lookup/policy freshness thêm dependency, phù hợp yêu cầu kiểm quyền cụ thể.
+
+**Plan của bước này:** Tạo trusted principal → lấy resource theo scope → evaluate role/operation/freshness → allow/deny → overwrite metadata tin cậy.
+
+**Nghiệm thu và điều cần quan sát:** Unknown role, sai tenant/resource, stale policy hoặc identity lỗi bị từ chối theo lab; chưa thay đầy đủ RBAC v2 của sản phẩm.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn thiết kế được quyết định authorization dựa trên principal đã xác minh, method và resource thuộc tenant nào. Bạn triển khai service gRPC theo API ext_authz thật của Envoy, trả header overwrite trên nhánh allow và deny khi identity/policy/resource không đạt. Bạn nhận ra vai trò khác nhau của Envoy, Authorino và control-plane policy.
@@ -57,9 +74,9 @@ Deny có thể trả 401 hoặc 403 theo quy ước API; lab dùng HTTP 403 cho 
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Viết bảng reader/operator với GET/PATCH và tenant-a/tenant-b.
 2. Implement Allow theo default deny, rồi Check bằng protobuf API của Envoy.
@@ -77,12 +94,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

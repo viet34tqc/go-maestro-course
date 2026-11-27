@@ -1,5 +1,22 @@
 # Buổi 040 — Acceptance, parity, tải và khôi phục toàn hệ thống
 
+[Epic: E08 — Vận hành và nghiệm thu](../../epics/08-van-hanh-va-nghiem-thu.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../039/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Cần kết luận rõ requirement nào đã đáp ứng và còn thiếu gì trước bàn giao.
+
+**Người hướng dẫn phân tích:** Ta map từng acceptance case tới boundary, môi trường và bằng chứng, thay vì suy từ số test xanh.
+
+**Quyết định và trade-off:** Chỉ happy path nhanh nhưng bỏ rủi ro; acceptance/parity/failure/load matrix thêm công sức nhưng giới hạn kết luận đúng.
+
+**Plan của bước này:** Gom AC các epic → xác định scenario/data/dependency → chạy harness phù hợp → phân loại pass/fail/skip/not-run → recovery/load plan.
+
+**Nghiệm thu và điều cần quan sát:** Local probe không chứng minh full Maestro; workload, môi trường và hạn chế phải đi cùng kết quả.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn hợp nhất transport, identity, data và business thành một kế hoạch acceptance có bằng chứng. Bạn chạy được local scenario qua HTTP boundary, kiểm tra tenant/auth/provider và lifecycle action, rồi xác định phần nào còn cần Envoy, Keycloak, database thật và fault injection.
@@ -60,7 +77,7 @@ Acceptance có giới hạn rõ ràng giúp ra quyết định đáng tin hơn b
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -90,12 +107,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

@@ -1,5 +1,22 @@
 # Buổi 037 — Observability thật với OpenTelemetry và Prometheus
 
+[Epic: E08 — Vận hành và nghiệm thu](../../epics/08-van-hanh-va-nghiem-thu.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../036/BAI-HOC.md) · [Session tiếp](../038/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Đội vận hành cần xác định request chậm/lỗi ở gateway, backend hay provider.
+
+**Người hướng dẫn phân tích:** Trace, metric và log trả lời các câu hỏi khác nhau; health phải nói đúng khả năng nhận traffic.
+
+**Quyết định và trade-off:** Log mọi thứ nhiều dữ liệu nhưng khó kiểm soát; correlation và metric label hữu hạn cần thiết kế nhưng vận hành được.
+
+**Plan của bước này:** Propagate context → tạo spans → metric registry/labels → liveness/readiness → kiểm exporter/scrape và failure cases.
+
+**Nghiệm thu và điều cần quan sát:** Span có parent, metric không tạo series theo device ID tùy ý; DB lỗi không mặc định làm liveness chết.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn tạo được span có parent, kiểm tra exporter trong memory, expose metric qua Prometheus registry riêng và tách liveness khỏi readiness. Bạn thiết kế được metric có cardinality giới hạn và biết kiểm tra telemetry như một phần hành vi hệ thống.
@@ -58,7 +75,7 @@ Readiness phụ thuộc mọi dependency có thể làm ngừng toàn module khi
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -88,12 +105,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

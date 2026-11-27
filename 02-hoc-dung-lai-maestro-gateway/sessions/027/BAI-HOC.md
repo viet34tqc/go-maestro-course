@@ -1,5 +1,22 @@
 # Buổi 027 — Server session: cookie an toàn và Redis lưu dữ liệu mã hóa
 
+[Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../026/BAI-HOC.md) · [Session tiếp](../028/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Browser duy trì phiên mà không giữ provider credential trong dữ liệu public.
+
+**Người hướng dẫn phân tích:** Tách session ID ngẫu nhiên khỏi nội dung session; xác định cookie và store mỗi bên sở hữu gì.
+
+**Quyết định và trade-off:** Session local RAM đơn giản nhưng không shared/durable; Redis session thêm dependency/TTL và availability, đáp ứng nhiều replica.
+
+**Plan của bước này:** Tạo opaque ID → mã hóa dữ liệu nhạy cảm → lưu TTL → set cookie đúng policy → lookup/expire → xóa theo owner.
+
+**Nghiệm thu và điều cần quan sát:** Cookie không mang token upstream; không xác minh được session thì protected request không được cho qua.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn tạo được session ID ngẫu nhiên, giữ token ở server và chỉ đưa một opaque ID vào browser cookie. Bạn dùng go-redis để lưu ciphertext có TTL, dùng AES-GCM để vừa mã hóa vừa phát hiện sửa đổi, và kiểm tra được cookie flags, hết hạn và logout bằng miniredis.
@@ -44,9 +61,9 @@ Session mới phải được tạo sau login hoặc nâng quyền để tránh 
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Tạo Store với go-redis và AES-GCM; kiểm tra lỗi key có độ dài không hợp lệ.
 2. Tạo session 15 phút và đọc lại bằng ID, chỉ đưa ID vào cookie.
@@ -64,12 +81,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

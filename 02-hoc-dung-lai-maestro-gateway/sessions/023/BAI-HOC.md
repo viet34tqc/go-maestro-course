@@ -1,6 +1,23 @@
 # Buổi 023 — Multi-module composition, discovery và lifecycle
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Epic: E03 — Gateway và nhiều service](../../epics/03-gateway-va-nhieu-service.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../022/BAI-HOC.md) · [Session tiếp](../024/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Nhiều module phải build và khởi động được với ownership rõ.
+
+**Người hướng dẫn phân tích:** Build dependency và runtime discovery là hai đồ thị khác nhau; go.work không làm Envoy biết địa chỉ service.
+
+**Quyết định và trade-off:** Một binary dễ chạy; module/process riêng giúp boundary rõ nhưng thêm startup/shutdown. Lab dùng composition nhỏ để thấy cả hai mặt.
+
+**Plan của bước này:** Lập module imports/replace → tạo server public API → compose listeners → register runtime khi cần → readiness → shutdown/join.
+
+**Nghiệm thu và điều cần quan sát:** Build độc lập và lifecycle đúng; registration, module import và readiness không bị coi là cùng một bằng chứng.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Thời lượng gợi ý: 90–130 phút. Go 1.25 trở lên. Lab 017–023 độc lập; chỉ buổi 024 là bộ source transport ghép. Không chép các package solution riêng vào cùng thư mục.
 
@@ -63,13 +80,13 @@ Nhiều module cho phép ranh giới dependency và release riêng, nhưng làm 
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Tạo root go.mod, go.work và core/go.mod đúng lời giải. Core.NewServer đăng ký generated health API thật; root Run sở hữu Serve/shutdown có grace budget. Test cả hai module bằng workspace. Giải thích discovery registration nằm ở đâu trong 24, và vì sao go.work không làm backend tự xuất hiện trong Envoy.
 
-Làm trong thư mục trống riêng, lưu file theo tiêu đề và tự cài implementation trước khi mở lời giải. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
+Nếu muốn chạy, tạo thư mục trống riêng và lấy implementation từ mục 7 theo đúng tên file. Có thể đọc code ngay để theo dõi cách dựng. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
 
 Các bước thực hành:
 
@@ -85,16 +102,16 @@ Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) 
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) xử lý identity→tenant→Service.Get→provider/cache bằng net/http. Buổi 023 bổ sung lớp **Multi-module composition, discovery và lifecycle**; [milestone 024](../../MILESTONE-TRANSPORT.md) dùng cơ chế này trên đường HTTP→Envoy→gRPC hoặc đường registration→xDS. Điểm nối nghiệp vụ là DeviceServer.Lookup; bài lab riêng không tự động cài vào process tích hợp.
 

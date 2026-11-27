@@ -1,5 +1,22 @@
 # Buổi 038 — Docker Compose theo các giai đoạn có thể kiểm chứng
 
+[Epic: E08 — Vận hành và nghiệm thu](../../epics/08-van-hanh-va-nghiem-thu.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../037/BAI-HOC.md) · [Session tiếp](../039/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Người khác phải chạy được stack từ source và config đã cung cấp.
+
+**Người hướng dẫn phân tích:** Build artifact, DNS/service port và readiness là điều kiện runtime khác với YAML parse được.
+
+**Quyết định và trade-off:** Một Compose khổng lồ khó khoanh lỗi; thêm dependency/application theo giai đoạn tốn vài bước nhưng xác định failure rõ.
+
+**Plan của bước này:** Lấy đúng milestone source → build application → compose dependencies → resolve config/DNS → readiness/retry có budget → smoke.
+
+**Nghiệm thu và điều cần quan sát:** Compose config pass chỉ chứng minh cấu hình; Docker build/run và HTTP runtime cần kết quả riêng.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn lắp được Compose từ artifact có source, tách dependency service khỏi application đã build và xác minh DNS/port trong container. Bạn giải thích được vì sao `depends_on` chưa đủ cho readiness và viết được startup retry có timeout.
@@ -60,7 +77,7 @@ Tách profiles giúp học dependency mà chưa build application, đồng thờ
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -90,12 +107,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

@@ -1,73 +1,52 @@
-# Học dựng lại Maestro Gateway bằng Go — 40 sessions
+# Được hướng dẫn dựng Maestro từ requirement đến triển khai
 
-Bạn sẽ bắt đầu từ một HTTP gateway nhỏ, rồi thêm gRPC, Envoy/xDS, identity, database, business workflows và các công cụ vận hành. Mỗi phần giải thích vấn đề trước, sau đó mới đưa code và bài tập để bạn tự làm.
+Phần 02 dạy cách bắt đầu khi được giao một dự án: hiểu nhu cầu, làm rõ requirement, chia epic/story/task, cân nhắc phương án, lên plan rồi dựng hệ thống từng bước. Người hướng dẫn trình bày cả suy luận và code; bạn có thể đọc lời giải ngay, thực hành là tùy chọn.
 
-Đây là lộ trình học cách dựng hệ thống tương tự Maestro. Các milestone có source để tự ghép và test, nhưng chưa phải bản sao đầy đủ mọi API và hành vi của Maestro hiện tại. [Bảng phạm vi và parity](PHAM-VI-VA-PARITY.md) liệt kê 312 HTTP operations để bạn theo dõi phần cần đối chiếu khi muốn đi tiếp tới mục tiêu đó.
+**Bắt đầu tại [Đề bài dự án — Vì sao cần xây Maestro?](DE-BAI-DU-AN.md), sau đó đọc [Epic 01 — Tra cứu đúng thiết bị](epics/01-tra-cuu-thiet-bi.md).**
 
-## Bắt đầu từ đâu?
+## Lộ trình chính: 8 epic, 40 session
 
-Đọc [chuẩn bị](CHUAN-BI.md), rồi xem [lộ trình 40 sessions](LO-TRINH-40-SESSION.md). Nếu đang học tiếp từ bộ 16 buổi cũ, bắt đầu ở [session 017](sessions/017/BAI-HOC.md).
+| Epic | Yêu cầu dẫn dắt | Bài triển khai |
+| --- | --- | --- |
+| [01 — Tra cứu đúng thiết bị](epics/01-tra-cuu-thiet-bi.md) | Nhân viên đọc thiết bị đúng scope từ nguồn phù hợp | 001–006 |
+| [02 — Provider và độ tin cậy](epics/02-provider-va-do-tin-cay.md) | Provider chậm/lỗi và nhiều caller không làm request mất kiểm soát | 007–016 |
+| [03 — Gateway và nhiều service](epics/03-gateway-va-nhieu-service.md) | Nhiều backend dùng chung cửa vào HTTP, cập nhật traffic config | 017–024 |
+| [04 — Danh tính và phân quyền](epics/04-danh-tinh-va-phan-quyen.md) | Login/session/logout và quyền theo operation/resource | 025–029 |
+| [05 — Dữ liệu và tích hợp](epics/05-du-lieu-va-tich-hop.md) | Lưu bền, cập nhật nhất quán, ghép identity với lookup | 030–032 |
+| [06 — Nghiệp vụ và migration](epics/06-nghiep-vu-va-migration.md) | Thêm feature/gọi nhiều nguồn và giữ contract đã cam kết | 033–034 |
+| [07 — Action và realtime](epics/07-action-va-realtime.md) | Theo dõi thao tác dài, retry và subscription có quy tắc | 035–036 |
+| [08 — Vận hành và nghiệm thu](epics/08-van-hanh-va-nghiem-thu.md) | Biết bản nào đang chạy, lỗi ở đâu và đã kiểm chứng những gì | 037–040 |
 
-Mỗi session chỉ có một **BAI-HOC.md**, gồm lý thuyết, code mẫu, **Exercises** và **Solutions**. Lời giải nằm trong mục thu gọn để bạn tự làm trước. Code mẫu, implementation, tests và cấu hình đều nằm trong Markdown. Bạn có thể chỉ đọc trước; không phải cài database hay container để xem bài.
+Xem [cách phân rã dự án và dependency giữa các epic](epics/README.md). Khi cần một bài cụ thể, dùng [bản đồ 40 session theo requirement](LO-TRINH-40-SESSION.md).
 
-Các lab độc lập giúp bạn hiểu từng cơ chế. Khi ghép ứng dụng, dùng source tổng hợp tại các milestone, theo [hướng dẫn ghép](CACH-GHEP-CAC-MILESTONE.md). Không gom tất cả solution.go từ 40 buổi vào một package.
+## Một epic được dạy như thế nào?
 
-## Bốn chặng học
+1. Nhận requirement bằng ngôn ngữ người dùng hoặc đội vận hành.
+2. Người hướng dẫn làm rõ điểm mơ hồ, chốt phạm vi và giả định cho bản học.
+3. Chia thành story/task có dependency và acceptance criteria cụ thể.
+4. So các phương án, giải thích lựa chọn và chi phí chấp nhận.
+5. Đi theo plan tới session có implementation, test và cấu hình.
+6. Đánh giá bằng chứng, giới hạn và yêu cầu mới dẫn sang epic tiếp theo.
 
-| Chặng | Sessions | Kết quả và nguồn code tổng hợp |
-|---|---|---|
-| HTTP foundation | 001–016 | [Gateway Go với provider fixtures, cache và shutdown](UNG-DUNG-HOAN-CHINH.md) |
-| Transport và control plane | 017–024 | [Protobuf/gRPC, Envoy transcoding, registration, ADS/xDS và bridge vào foundation](MILESTONE-TRANSPORT.md) |
-| Identity và data | 025–032 | [OIDC, JWT, Redis session, ext_authz, PostgreSQL và chương trình ghép](sessions/032/MILESTONE-IDENTITY-DATA.md) |
-| Business và vận hành | 033–040 | [Business module, fanout, async action, realtime, observability và deployment/acceptance](MILESTONE-SYSTEM.md) |
+Mỗi session có phần **0. Từ requirement đến bước triển khai này** để giữ mạch suy nghĩ, sau đó là kiến thức/cơ chế/ví dụ/trade-off. **Mục 6** là phạm vi triển khai và tiêu chí nghiệm thu; **mục 7** là hướng dẫn cùng code đầy đủ. Có thể mở mục 7 ngay. Câu hỏi tự kiểm là tùy chọn.
 
-## Danh sách sessions
+## Cách dùng các tài liệu hiện có
 
-| Buổi | Nội dung | Tài liệu |
-|---|---|---|
-| 01 | Định phạm vi: xây một lát cắt Maestro Gateway bằng Go | [Mở session](sessions/001/BAI-HOC.md) |
-| 02 | Go module, domain model và ý nghĩa của field chưa biết | [Mở session](sessions/002/BAI-HOC.md) |
-| 03 | Provider port và fake để thử nghiệp vụ không cần mạng | [Mở session](sessions/003/BAI-HOC.md) |
-| 04 | Tenant registry và định tuyến không trộn dữ liệu khách hàng | [Mở session](sessions/004/BAI-HOC.md) |
-| 05 | HTTP server, health và public contract đầu tiên | [Mở session](sessions/005/BAI-HOC.md) |
-| 06 | Trusted identity: tách AuthN khỏi AuthZ và tenant routing | [Mở session](sessions/006/BAI-HOC.md) |
-| 07 | HTTP client ownership, timeout và giới hạn response body | [Mở session](sessions/007/BAI-HOC.md) |
-| 08 | AO và CloudCheck adapters: normalize mà không mất presence | [Mở session](sessions/008/BAI-HOC.md) |
-| 09 | Error contract và retry có giới hạn cho thao tác đọc | [Mở session](sessions/009/BAI-HOC.md) |
-| 10 | Typed configuration và composition root | [Mở session](sessions/010/BAI-HOC.md) |
-| 11 | Scoped TTL cache, bounded capacity và defensive copy | [Mở session](sessions/011/BAI-HOC.md) |
-| 12 | Singleflight: caller context khác shared-work context | [Mở session](sessions/012/BAI-HOC.md) |
-| 13 | Lifecycle: drain, readiness và shutdown có giới hạn | [Mở session](sessions/013/BAI-HOC.md) |
-| 14 | Boundary tests và hai Go fixtures để chạy end-to-end | [Mở session](sessions/014/BAI-HOC.md) |
-| 15 | Maestro transport architecture: Protobuf, gRPC, OpenAPI và Envoy | [Mở session](sessions/015/BAI-HOC.md) |
-| 16 | Lắp gateway hoàn chỉnh, review kiến trúc và bước tiếp theo | [Mở session](sessions/016/BAI-HOC.md) |
-| 17 | Protocol Buffers: schema, codegen và presence | [Mở session](sessions/017/BAI-HOC.md) |
-| 18 | gRPC thật: registration, interceptor và deadline | [Mở session](sessions/018/BAI-HOC.md) |
-| 19 | OpenAPI, HTTP transcoding và Envoy bootstrap | [Mở session](sessions/019/BAI-HOC.md) |
-| 20 | Service registration, registry và descriptor closure | [Mở session](sessions/020/BAI-HOC.md) |
-| 21 | xDS thật: snapshots, ADS và ACK/NACK | [Mở session](sessions/021/BAI-HOC.md) |
-| 22 | Tenant-aware routes và ranh giới trusted header | [Mở session](sessions/022/BAI-HOC.md) |
-| 23 | Multi-module composition, discovery và lifecycle | [Mở session](sessions/023/BAI-HOC.md) |
-| 24 | Lắp transport milestone và kiểm tra tích hợp | [Mở session](sessions/024/BAI-HOC.md) |
-| 25 | OAuth2, OpenID Connect và Keycloak: đăng nhập có bằng chứng | [Mở session](sessions/025/BAI-HOC.md) |
-| 26 | JWT verification và trusted principal: đọc claim chưa phải xác thực | [Mở session](sessions/026/BAI-HOC.md) |
-| 27 | Server session: cookie an toàn và Redis lưu dữ liệu mã hóa | [Mở session](sessions/027/BAI-HOC.md) |
-| 28 | Refresh, logout và revocation khi có nhiều replica | [Mở session](sessions/028/BAI-HOC.md) |
-| 29 | Authorization theo role, tenant và resource qua Envoy ext_authz | [Mở session](sessions/029/BAI-HOC.md) |
-| 30 | PostgreSQL, pgx pool và dữ liệu tách theo tenant | [Mở session](sessions/030/BAI-HOC.md) |
-| 31 | Goose, GORM và transaction: optimistic lock, idempotency, outbox | [Mở session](sessions/031/BAI-HOC.md) |
-| 32 | Milestone identity và data: nối trust boundary vào gateway đã dựng | [Mở session](sessions/032/BAI-HOC.md) |
-| 33 | Tạo business module từ contract đến registration | [Mở session](sessions/033/BAI-HOC.md) |
-| 34 | Migrate GET với provider fanout và partial result | [Mở session](sessions/034/BAI-HOC.md) |
-| 35 | Async action, idempotency, outbox và polling | [Mở session](sessions/035/BAI-HOC.md) |
-| 36 | WebSocket, broadcast và quyền sở hữu subscription | [Mở session](sessions/036/BAI-HOC.md) |
-| 37 | Observability thật với OpenTelemetry và Prometheus | [Mở session](sessions/037/BAI-HOC.md) |
-| 38 | Docker Compose theo các giai đoạn có thể kiểm chứng | [Mở session](sessions/038/BAI-HOC.md) |
-| 39 | Kubernetes, CI và artifact có thể tái tạo | [Mở session](sessions/039/BAI-HOC.md) |
-| 40 | Acceptance, parity, tải và khôi phục toàn hệ thống | [Mở session](sessions/040/BAI-HOC.md) |
+Đọc [chuẩn bị](CHUAN-BI.md) nếu muốn chạy code; chỉ đọc Markdown không cần cài môi trường. Khi gặp tên component chưa quen, mở [kiến trúc hệ thống Maestro](KIEN-TRUC-HE-THONG-MAESTRO.md). Khi cần source production và nguyên tắc cụ thể, xem [bộ tài liệu dịch](tai-lieu-maestro/README.md), [luồng bên trong Maestro](LUONG-BEN-TRONG-MAESTRO.md) và [liên hệ Maestro](LIEN-HE-MAESTRO.md).
 
-## Theo dõi kết quả
+Khóa học tổ chức lại requirement để giải thích hệ thống hiện có; đây không phải lịch sử quyết định hay nguyên văn epic khách hàng. Những chính sách/giá trị của lab được phân biệt với contract sản phẩm. Một số luồng normalize dữ liệu, một số phải giữ nguyên payload theo contract; không áp một mẫu cho mọi endpoint.
 
-[Ghi nhận foundation](KIEM-TRA.md) giữ kết quả kiểm tra của bộ 16 buổi đầu. [Ghi nhận phần mở rộng](KIEM-TRA-MO-RONG.md) tách rõ code đã compile/chạy test, integration test bị Skip và deployment chưa chạy.
+## Các mốc ghép source
 
-[Bộ đối chiếu HTTP](BO-DOI-CHIEU-HTTP.md) giúp so sánh hai implementation với fixture do bạn kiểm soát. Nó hỗ trợ quá trình parity; một GET mẫu chạy được không có nghĩa toàn bộ API của Maestro đã tương đương.
+| Mốc kỹ thuật giữ nguyên | Sessions | Source tổng hợp |
+| --- | --- | --- |
+| HTTP foundation | 001–016 | [Ứng dụng foundation](UNG-DUNG-HOAN-CHINH.md) |
+| Transport/control plane | 017–024 | [Milestone transport và foundation bridge](MILESTONE-TRANSPORT.md) |
+| Identity/data | 025–032 | [Milestone identity/data](sessions/032/MILESTONE-IDENTITY-DATA.md) |
+| Business/vận hành | 033–040 | [Milestone system](MILESTONE-SYSTEM.md) |
+
+Giữ 40 session và các code blocks để không làm lệch source/milestone. Các lab độc lập không phải các file nối tiếp của cùng một project. Theo [cách ghép milestone](CACH-GHEP-CAC-MILESTONE.md) để lấy đúng source; business workspace chưa tự phục vụ toàn bộ API production.
+
+[Phạm vi và parity](PHAM-VI-VA-PARITY.md) ghi những phần cần đối chiếu. [Kiểm tra foundation](KIEM-TRA.md), [kiểm tra mở rộng](KIEM-TRA-MO-RONG.md) và [bộ đối chiếu HTTP](BO-DOI-CHIEU-HTTP.md) giữ bằng chứng/giới hạn của các kiểm chứng trước đó. Việc chỉnh tài liệu lần này không chạy lại application hoặc triển khai hệ thống.
+
+**Đi tiếp:** [Đề bài dự án](DE-BAI-DU-AN.md) → [Epic 01](epics/01-tra-cuu-thiet-bi.md) → [Session 001](sessions/001/BAI-HOC.md).

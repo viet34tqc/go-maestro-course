@@ -1,5 +1,22 @@
 # Buổi 032 — Milestone identity và data: nối trust boundary vào gateway đã dựng
 
+[Epic: E05 — Dữ liệu và tích hợp](../../epics/05-du-lieu-va-tich-hop.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../031/BAI-HOC.md) · [Session tiếp](../033/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Login, policy và lookup phải đi qua cùng một request thay vì chỉ đúng trong lab riêng.
+
+**Người hướng dẫn phân tích:** Integration yêu cầu giữ API của transport và truyền trusted scope xuyên đến repository/provider.
+
+**Quyết định và trade-off:** Ghép bằng fixture dễ chạy nhưng bỏ trust path; wiring thật thêm dependencies/provisioning, cho thấy ranh giới thực của hệ.
+
+**Plan của bước này:** Chuẩn bị workspace siblings → migrations/provision tenant → assemble identity/authz/backend → chọn SQL hoặc foundation lookup → smoke các case.
+
+**Nghiệm thu và điều cần quan sát:** Thiếu credential, sai quyền và session logout bị từ chối; DB/Redis/OIDC thật cần evidence riêng, không đánh đồng skip với pass.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn ráp được OIDC callback, Redis session, policy ext_authz, tenant-scoped PostgreSQL repository và backend gRPC thành một chương trình có dependency rõ ràng. Bạn giữ canonical API của buổi 024, thay tenant fixture bằng danh tính xác minh và chứng minh request thiếu credential, sai quyền hoặc session đã logout bị từ chối. Bạn phân loại đúng phần đã test trong process và phần cần smoke test với service thật.
@@ -59,9 +76,9 @@ Refresh route dùng lease/CAS của buổi 028, giữ absolute expiry và không
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Extract toàn bộ file ở lời giải thành module identity, đặt cạnh module transport của 024.
 2. Đọc main và nối từng dependency: Redis → session, sql.DB → Goose/GORM, session → principal, principal/resource → policy, decision → Envoy header, trusted header → gRPC tenant.
@@ -80,12 +97,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

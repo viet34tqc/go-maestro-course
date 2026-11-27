@@ -1,5 +1,22 @@
 # Buổi 026 — JWT verification và trusted principal: đọc claim chưa phải xác thực
 
+[Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../025/BAI-HOC.md) · [Session tiếp](../027/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Backend chỉ tin claim sau khi credential được xác minh.
+
+**Người hướng dẫn phân tích:** Decode JWT chỉ đọc dữ liệu do người gửi cung cấp; principal phải có issuer/audience/signature/time hợp lệ theo policy.
+
+**Quyết định và trade-off:** Tự parse/verify rời rạc dễ thiếu kiểm tra; verifier theo thư viện/protocol thêm cấu hình và JWKS lifecycle nhưng boundary rõ.
+
+**Plan của bước này:** Lấy issuer/audience tin cậy → verify token → kiểm claims bắt buộc → dựng principal → truyền qua context/metadata được bảo vệ.
+
+**Nghiệm thu và điều cần quan sát:** Token sai/expired/wrong audience bị từ chối; ID token/access token/identity assertion không tự thay vai trò nhau.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn xây dựng được một authenticator có issuer, audience và JWKS URL do server cấu hình. Bạn chứng minh bằng test rằng token sai chữ ký, issuer, audience, expiry hoặc thiếu tenant không tạo được principal. Bạn biết thời điểm có thể chuyển dữ liệu từ claim chưa tin cậy thành danh tính được các tầng sau sử dụng.
@@ -57,9 +74,9 @@ Cho phép hết hạn hoặc bỏ audience giúp demo dễ chạy nhưng làm sa
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Viết authenticator với issuer/audience/JWKS do constructor nhận; không nhận URL từ token header.
 2. Tạo RSA fixture và public JWKS bằng go-jose; kiểm tra nhánh hợp lệ trước.
@@ -77,12 +94,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

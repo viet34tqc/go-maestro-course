@@ -1,6 +1,23 @@
 # Buổi 024 — Lắp transport milestone và kiểm tra tích hợp
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Epic: E03 — Gateway và nhiều service](../../epics/03-gateway-va-nhieu-service.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../023/BAI-HOC.md) · [Session tiếp](../025/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Ghép HTTP gateway với backend thật và dùng lại logic foundation đã học.
+
+**Người hướng dẫn phân tích:** Ta giữ canonical API transport, bridge vào Service.Get thay vì tạo một lookup khác không có tenant/cache/error policy.
+
+**Quyết định và trade-off:** Demo trả device cố định dễ smoke nhưng bỏ mất nghiệp vụ; bridge thêm mapping domain↔protobuf nhưng giữ một nguồn business logic.
+
+**Plan của bước này:** Lấy source milestone → codegen → dựng control/backend → validate snapshot → nối bridge → smoke HTTP qua Envoy khi đủ môi trường.
+
+**Nghiệm thu và điều cần quan sát:** Tách kết quả codegen, bufconn, xDS và Envoy; ghi rõ identity còn fixture đến mốc E04/E05.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Thời lượng gợi ý: 90–130 phút. Go 1.25 trở lên. Lab 017–023 độc lập; chỉ buổi 024 là bộ source transport ghép. Không chép các package solution riêng vào cùng thư mục.
 
@@ -144,13 +161,13 @@ Nhúng descriptor bytes trong listener giúp Envoy không cần mount schema ri�
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Lưu toàn bộ file trong lời giải theo cây thư mục, chạy protoc thật, tải dependencies đã pin và chạy go test -race. Mở control/backend theo milestone, kiểm registration sai và đúng, ADS ACK/NACK, rồi nếu có Envoy hãy kiểm curl thành công, invalid limit và tenant header giả. Sau đó dùng module bridge foundation để chứng minh request gRPC thật gọi Service.Get thay fixture. Ghi kết quả theo mức codegen/unit/protocol/process/Envoy; không gộp thành một chữ pass.
 
-Làm trong thư mục trống riêng, lưu file theo tiêu đề và tự cài implementation trước khi mở lời giải. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
+Nếu muốn chạy, tạo thư mục trống riêng và lấy implementation từ mục 7 theo đúng tên file. Có thể đọc code ngay để theo dõi cách dựng. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
 
 Các bước thực hành:
 
@@ -166,16 +183,16 @@ Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) 
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) xử lý identity→tenant→Service.Get→provider/cache bằng net/http. Buổi 024 bổ sung lớp **Lắp transport milestone và kiểm tra tích hợp**; [milestone 024](../../MILESTONE-TRANSPORT.md) dùng cơ chế này trên đường HTTP→Envoy→gRPC hoặc đường registration→xDS. Điểm nối nghiệp vụ là DeviceServer.Lookup; bài lab riêng không tự động cài vào process tích hợp.
 

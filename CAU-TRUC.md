@@ -9,9 +9,23 @@ software-engineering-course/
     DOI-CHIEU.md
     KIEM-TRA.md
     sessions/001/ ... 092/
-  02-hoc-dung-lai-maestro-gateway/ # 40 sessions thực hành
+  02-hoc-dung-lai-maestro-gateway/ # 8 epic có hướng dẫn, 40 sessions
     README.md
+    DE-BAI-DU-AN.md               # Nhu cầu, phạm vi và lý do dựng hệ thống
+    epics/                        # Requirement, phân tích, chia việc, trade-off, plan
+      README.md
+      01-tra-cuu-thiet-bi.md ... 08-van-hanh-va-nghiem-thu.md
     CHUAN-BI.md
+    KIEN-TRUC-HE-THONG-MAESTRO.md # Kiến trúc và vai trò từng thành phần
+    tai-lieu-maestro/             # 5 hướng dẫn nguồn Maestro đã dịch
+      README.md                  # Mục lục, nguồn và các chỉnh lý bản dịch
+      TENANT-VA-PROVIDER.md
+      GOI-API-VA-GOP-DU-LIEU.md
+      TAO-ENDPOINT-MOI.md
+      CAU-HINH-BROADCAST.md
+      RBAC-V2-NGUYEN-TAC.md
+    LUONG-BEN-TRONG-MAESTRO.md     # Bản đồ flow sản phẩm
+    luong-maestro/                 # 10 walkthrough + ghi chú kiểm tra
     LO-TRINH-40-SESSION.md
     CACH-GHEP-CAC-MILESTONE.md
     UNG-DUNG-HOAN-CHINH.md         # HTTP foundation 001–016
@@ -22,10 +36,10 @@ software-engineering-course/
     KIEM-TRA.md                    # Kiểm tra chặng foundation
     KIEM-TRA-MO-RONG.md            # Kiểm tra phần mở rộng và giới hạn
     sessions/001/ ... 040/
-      BAI-HOC.md             # Lý thuyết + Exercises + Solutions
+      BAI-HOC.md             # Requirement → quyết định → hướng dẫn/code
     sessions/032/MILESTONE-IDENTITY-DATA.md
 ```
 
-Mỗi session chỉ có một BAI-HOC.md, gộp bài học, bài tập và lời giải. Bài học gồm Learning objectives, Fundamental concepts, Mental model, Worked examples và Why & Trade-offs, sau đó là Exercises và Solutions. Solutions được đặt trong mục thu gọn.
+Phần 02 bắt đầu từ DE-BAI-DU-AN.md rồi theo từng epic. Mỗi epic dạy phân tích requirement, chia story/task, so phương án và lên plan tới các session. Mỗi session có mục 0 nối requirement với quyết định, giữ phần kỹ thuật và code ở mục 1–7; đọc hướng dẫn/code ngay, thực hành tùy chọn. Phần 01 giữ cấu trúc lý thuyết, Exercises và Solutions hiện có.
 
 Các tên .go, .proto, .json hoặc .yaml trong bài là tên file để bạn tự tạo khi thực hành. Bộ tài liệu bàn giao chỉ có Markdown; code và cấu hình đều nằm trong code blocks.

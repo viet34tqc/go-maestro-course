@@ -1,6 +1,23 @@
 # Buổi 019 — OpenAPI, HTTP transcoding và Envoy bootstrap
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Epic: E03 — Gateway và nhiều service](../../epics/03-gateway-va-nhieu-service.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../018/BAI-HOC.md) · [Session tiếp](../020/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Browser gọi HTTP/JSON trong khi backend phục vụ gRPC.
+
+**Người hướng dẫn phân tích:** Ta cần mapping method/path/field và descriptor cho transcoder, không cần viết lại business rule bằng HTTP.
+
+**Quyết định và trade-off:** HTTP adapter riêng linh hoạt nhưng lặp mapping; Envoy transcoding dùng proto annotations, đổi lại cần config/descriptor đồng bộ. Bản học chọn transcoding.
+
+**Plan của bước này:** Khai báo HTTP annotation → đối chiếu OpenAPI → tạo descriptor → cấu hình Envoy tĩnh → gọi HTTP và kiểm RPC/output.
+
+**Nghiệm thu và điều cần quan sát:** Kiểm request/response qua HTTP boundary; proto compile không thay cho smoke Envoy thực tế.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Thời lượng gợi ý: 90–130 phút. Go 1.25 trở lên. Lab 017–023 độc lập; chỉ buổi 024 là bộ source transport ghép. Không chép các package solution riêng vào cùng thư mục.
 
@@ -72,13 +89,13 @@ Cấu hình động cho phép thêm service mà không xây lại Envoy image, �
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Tạo hai YAML đầy đủ trong lời giải, định nghĩa Bootstrap có yaml tags và ValidateBootstrap. Từ chối thiếu CDS/LDS/ADS, thiếu xds_control HTTP/2 declaration và node sai. Viết test cho cấu hình hợp lệ, typo top-level và node sai. Liệt kê riêng điều chưa được validator chứng minh.
 
-Làm trong thư mục trống riêng, lưu file theo tiêu đề và tự cài implementation trước khi mở lời giải. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
+Nếu muốn chạy, tạo thư mục trống riêng và lấy implementation từ mục 7 theo đúng tên file. Có thể đọc code ngay để theo dõi cách dựng. Giữ nguyên acceptance test ở bài học. Không import module private của Maestro, không đọc `.env` và không gộp lab độc lập với snapshot trước.
 
 Các bước thực hành:
 
@@ -94,16 +111,16 @@ Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) 
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
-[Bài tập](BAI-HOC.md#exercises) · [Lời giải](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
+[Phạm vi triển khai](BAI-HOC.md#exercises) · [Hướng dẫn và code](BAI-HOC.md#solutions) · [Milestone transport](../../MILESTONE-TRANSPORT.md)
 
 Integration map: [HTTP snapshot chặng trước](../../UNG-DUNG-HOAN-CHINH.md) xử lý identity→tenant→Service.Get→provider/cache bằng net/http. Buổi 019 bổ sung lớp **OpenAPI, HTTP transcoding và Envoy bootstrap**; [milestone 024](../../MILESTONE-TRANSPORT.md) dùng cơ chế này trên đường HTTP→Envoy→gRPC hoặc đường registration→xDS. Điểm nối nghiệp vụ là DeviceServer.Lookup; bài lab riêng không tự động cài vào process tích hợp.
 

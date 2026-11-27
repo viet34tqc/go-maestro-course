@@ -1,5 +1,22 @@
 # Buổi 034 — Migrate GET với provider fanout và partial result
 
+[Epic: E06 — Nghiệp vụ và migration](../../epics/06-nghiep-vu-va-migration.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../033/BAI-HOC.md) · [Session tiếp](../035/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Gọi nhiều nguồn mà vẫn giữ contract, thứ tự và error policy đã cam kết.
+
+**Người hướng dẫn phân tích:** Partial success phải được quyết định trước concurrency; merge không thể suy từ việc nhiều goroutine trả về.
+
+**Quyết định và trade-off:** Tuần tự đơn giản nhưng chậm; bounded fanout giảm chờ, đổi lại cần order/context/error aggregation. Chọn partial chỉ khi contract cho phép.
+
+**Plan của bước này:** Viết parity cases → lập task list → giới hạn workers → giữ vị trí kết quả → merge/errors → map đúng contract.
+
+**Nghiệm thu và điều cần quan sát:** Timeout/cancel/partial/default/order được kiểm; reporting production dùng POST, bài GET mẫu không đổi method thật.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn triển khai được một operation đọc dữ liệu từ nhiều provider mà vẫn giữ thứ tự output, giới hạn concurrency và hủy request theo context. Bạn phân biệt được partial success đã được contract cho phép với lỗi infrastructure buộc toàn bộ request thất bại, rồi viết được parity cases trước khi thay endpoint cũ.
@@ -48,7 +65,7 @@ Concurrency limit không thay thế rate limit; retry ở mỗi tầng có thể
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
 ### 1. Learning objectives
 
@@ -78,12 +95,12 @@ Một test chỉ chứng minh đường đi đã thực thi. Trong báo cáo, gh
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 

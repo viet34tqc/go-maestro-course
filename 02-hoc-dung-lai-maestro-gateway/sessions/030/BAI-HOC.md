@@ -1,5 +1,22 @@
 # Buổi 030 — PostgreSQL, pgx pool và dữ liệu tách theo tenant
 
+[Epic: E05 — Dữ liệu và tích hợp](../../epics/05-du-lieu-va-tich-hop.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../029/BAI-HOC.md) · [Session tiếp](../031/BAI-HOC.md)
+
+## 0. Từ requirement đến bước triển khai này
+
+**Yêu cầu đang giải quyết:** Dữ liệu ứng dụng sở hữu phải tồn tại sau restart và không lẫn tenant.
+
+**Người hướng dẫn phân tích:** Chọn khóa/schema từ phạm vi dữ liệu, rồi mới viết query và pool; cache không phải nguồn lưu bền.
+
+**Quyết định và trade-off:** RAM đơn giản nhưng mất dữ liệu; PostgreSQL thêm vận hành/connection budget, có constraint/transaction. Lab chọn SQL cho requirement lưu bền mẫu.
+
+**Plan của bước này:** Chốt composite key/constraint → tạo pool → query parameterized có tenant/context → phân loại not-found/DB error → đóng pool.
+
+**Nghiệm thu và điều cần quan sát:** Hai tenant cùng ID không đọc lẫn; query timeout khác not-found; integration cần PostgreSQL thật.
+
+Bạn có thể đọc hướng dẫn và code ngay tại [mục 7](#solutions), cùng tests ở phần ví dụ. Mục 6 là phạm vi triển khai để theo dõi, không yêu cầu tự giải trước. Các quyết định mẫu ở đây phục vụ bản học; contract và chính sách production cần đối chiếu riêng.
+
+
 ## 1. Learning objectives
 
 Bạn mô tả được schema tenant và composite primary key, mở pgxpool có giới hạn kết nối và truyền context đến SQL. Bạn thực hiện được truy vấn phân trang keyset với placeholder và kiểm chứng cách ly tenant bằng PostgreSQL thật khi cung cấp DSN lab. Bạn phân biệt rõ test chạy SQL với test bị Skip vì chưa có database.
@@ -60,9 +77,9 @@ DDL `IF NOT EXISTS` trong buổi này chỉ phục vụ schema nhỏ độc lậ
 
 <a id="exercises"></a>
 
-## 6. Exercises
+## 6. Phạm vi triển khai và tiêu chí nghiệm thu
 
-Làm phần thiết kế trước khi mở lời giải. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
+Theo dõi phần thiết kế cùng hướng dẫn triển khai ở mục 7; tự làm lại là tùy chọn. Khi copy code, dùng đúng tên file; mỗi buổi có module riêng để không ghi đè bài trước.
 
 1. Tạo schema tenant/device có composite key và foreign key.
 2. Mở pgxpool với MaxConns, connection lifetime và Ping có context.
@@ -81,12 +98,12 @@ Nếu một nhánh trả lỗi, hãy chỉ ra credential hoặc invariant nào c
 
 <a id="solutions"></a>
 
-## 7. Solutions
+## 7. Hướng dẫn triển khai và code đầy đủ
 
-Hãy thử làm bài tập trước, rồi mở phần dưới để đối chiếu cách làm, code và tests.
+Mở phần dưới để theo dõi cách triển khai, code và tests ngay trong buổi học. Tự làm lại là tùy chọn; bạn không cần giải bài trước khi xem hướng dẫn.
 
 <details>
-<summary>Xem lời giải và code đầy đủ</summary>
+<summary>Mở hướng dẫn triển khai và code đầy đủ</summary>
 
 <!-- BEGIN SOLUTIONS -->
 
