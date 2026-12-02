@@ -1,5 +1,7 @@
 # Buổi 15 — Maestro transport architecture: Protobuf, gRPC, OpenAPI và Envoy
 
+> **Đặt bài này vào hệ thống:** [business/actors](../../hieu-he-thong/01-business.md) · [system context](../../hieu-he-thong/02-system-context.md) · [read flow](../../hieu-he-thong/03-read-flow.md) · [ownership và dữ liệu](../../hieu-he-thong/04-domain-data.md). Các bài này nối actor, kết quả nghiệp vụ và flow thực tế trước khi đi sâu kỹ thuật.
+
 [Epic: E02 — Provider và độ tin cậy](../../epics/02-provider-va-do-tin-cay.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../014/BAI-HOC.md) · [Session tiếp](../016/BAI-HOC.md)
 
 ## 0. Từ requirement đến bước triển khai này

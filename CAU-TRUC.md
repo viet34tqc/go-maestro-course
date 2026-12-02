@@ -43,3 +43,8 @@ software-engineering-course/
 Phần 02 bắt đầu từ DE-BAI-DU-AN.md rồi theo từng epic. Mỗi epic dạy phân tích requirement, chia story/task, so phương án và lên plan tới các session. Mỗi session có mục 0 nối requirement với quyết định, giữ phần kỹ thuật và code ở mục 1–7; đọc hướng dẫn/code ngay, thực hành tùy chọn. Phần 01 giữ cấu trúc lý thuyết, Exercises và Solutions hiện có.
 
 Các tên .go, .proto, .json hoặc .yaml trong bài là tên file để bạn tự tạo khi thực hành. Bộ tài liệu bàn giao chỉ có Markdown; code và cấu hình đều nằm trong code blocks.
+
+
+## Nhóm hiểu hệ thống trước khi học implementation
+
+Trong `02-hoc-dung-lai-maestro-gateway/hieu-he-thong/` có README và 6 bài: business, system context, read flow, Domain/data, write/realtime flow và runtime/operations. Mỗi bài gộp lý thuyết, ví dụ, bài tập và đáp án trong một file. Nhóm này bổ sung cách đọc hệ thống; giữ nguyên số thứ tự và source của 40 sessions kỹ thuật.

@@ -1,5 +1,7 @@
 # Buổi 040 — Acceptance, parity, tải và khôi phục toàn hệ thống
 
+> **Đặt bài này vào hệ thống:** [business/actors](../../hieu-he-thong/01-business.md) · [system context](../../hieu-he-thong/02-system-context.md) · [runtime và failure](../../hieu-he-thong/06-runtime-operations.md). Các bài này nối actor, kết quả nghiệp vụ và flow thực tế trước khi đi sâu kỹ thuật.
+
 [Epic: E08 — Vận hành và nghiệm thu](../../epics/08-van-hanh-va-nghiem-thu.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../039/BAI-HOC.md)
 
 ## 0. Từ requirement đến bước triển khai này

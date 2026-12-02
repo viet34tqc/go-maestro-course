@@ -1,5 +1,7 @@
 # Hiểu luồng bên trong Maestro Gateway
 
+Muốn nối các flow backend bên dưới với người dùng và frontend, đọc [read flow Data Tree](hieu-he-thong/03-read-flow.md), [Domain/ownership](hieu-he-thong/04-domain-data.md) và [write/realtime flow](hieu-he-thong/05-write-flow.md). Phần runtime nối tiếp tại [bài 06](hieu-he-thong/06-runtime-operations.md).
+
 Đọc trước: [kiến trúc hệ thống và vai trò từng thành phần](KIEN-TRUC-HE-THONG-MAESTRO.md). Tham khảo thêm [các tài liệu Maestro đã dịch](tai-lieu-maestro/README.md).
 
 Bộ bài lần theo code này nằm trong lộ trình 40 sessions dựng lại Maestro Gateway. Mục tiêu là đọc một tình huống cụ thể rồi hiểu **bộ phận nào xử lý, dữ liệu đổi thế nào, ai gọi ai, lỗi dừng ở đâu và vì sao thiết kế như vậy**. Bạn chỉ cần đọc Markdown; code thật được đặt ngay trong từng bài.

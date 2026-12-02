@@ -1,5 +1,7 @@
 # Buổi 05 — HTTP server, health và public contract đầu tiên
 
+> **Đặt bài này vào hệ thống:** [business/actors](../../hieu-he-thong/01-business.md) · [system context](../../hieu-he-thong/02-system-context.md) · [read flow](../../hieu-he-thong/03-read-flow.md) · [ownership và dữ liệu](../../hieu-he-thong/04-domain-data.md). Các bài này nối actor, kết quả nghiệp vụ và flow thực tế trước khi đi sâu kỹ thuật.
+
 [Epic: E01 — Tra cứu đúng thiết bị](../../epics/01-tra-cuu-thiet-bi.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../004/BAI-HOC.md) · [Session tiếp](../006/BAI-HOC.md)
 
 ## 0. Từ requirement đến bước triển khai này

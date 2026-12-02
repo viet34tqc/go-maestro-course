@@ -1,5 +1,7 @@
 # Từ đề bài đến 8 epic dựng Maestro
 
+Trước khi bắt đầu dựng, đọc [6 bài hiểu hệ thống](../hieu-he-thong/README.md) để biết actor, system boundaries, read/write flows, ownership và runtime. Các epic bên dưới giải thích cách biến yêu cầu thành việc triển khai.
+
 [Mục lục phần 02](../README.md) · [Đề bài dự án](../DE-BAI-DU-AN.md) · [Tra cứu 40 session](../LO-TRINH-40-SESSION.md)
 
 ## Cách đọc

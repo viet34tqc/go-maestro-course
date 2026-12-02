@@ -1,5 +1,7 @@
 # Buổi 031 — Goose, GORM và transaction: optimistic lock, idempotency, outbox
 
+> **Đặt bài này vào hệ thống:** [business/actors](../../hieu-he-thong/01-business.md) · [system context](../../hieu-he-thong/02-system-context.md) · [identity và ownership](../../hieu-he-thong/04-domain-data.md) · [hai loại session](../../hieu-he-thong/05-write-flow.md). Các bài này nối actor, kết quả nghiệp vụ và flow thực tế trước khi đi sâu kỹ thuật.
+
 [Epic: E05 — Dữ liệu và tích hợp](../../epics/05-du-lieu-va-tich-hop.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../030/BAI-HOC.md) · [Session tiếp](../032/BAI-HOC.md)
 
 ## 0. Từ requirement đến bước triển khai này

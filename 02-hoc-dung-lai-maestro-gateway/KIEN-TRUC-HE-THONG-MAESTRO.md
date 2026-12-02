@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống Maestro: thành phần nào làm việc gì?
 
+Đọc [Business Understanding](hieu-he-thong/01-business.md) trước sơ đồ, rồi [System Context](hieu-he-thong/02-system-context.md) để phân biệt trách nhiệm và network boundaries. Tài liệu kiến trúc bên dưới giữ mốc source ghi trong bài; nhóm bài mới đối chiếu source ngày 02/12/2026.
+
 > Để hiểu đề bài trước khi xem kiến trúc, bắt đầu từ [Đề bài dự án](DE-BAI-DU-AN.md) và [8 epic có hướng dẫn](epics/README.md). Tài liệu này là bản đồ đối chiếu vai trò các thành phần khi bạn cần tra cứu.
 
 [Mục lục khóa học](README.md) · [Tài liệu Maestro đã dịch](tai-lieu-maestro/README.md) · [Lần theo code thật](LUONG-BEN-TRONG-MAESTRO.md)

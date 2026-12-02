@@ -12,6 +12,8 @@ Có 92 sessions, sắp theo prerequisites. Mỗi session chỉ có một `BAI-HO
 
 ## 2. Được hướng dẫn dựng Maestro từ requirement đến triển khai
 
+**Muốn hiểu hệ thống trước:** đọc [6 bài Business → Context → Flow → Domain → Runtime](02-hoc-dung-lai-maestro-gateway/hieu-he-thong/README.md). Các bài nối frontend, Maestro và AO trong cùng một use case, trước khi đi vào các kỹ thuật Go.
+
 Bắt đầu từ [đề bài toàn dự án](02-hoc-dung-lai-maestro-gateway/DE-BAI-DU-AN.md), sau đó theo [8 epic](02-hoc-dung-lai-maestro-gateway/epics/README.md). Người hướng dẫn phân tích requirement, làm rõ phạm vi, chia story/task, so phương án/trade-off, lên plan rồi dẫn tới code và nghiệm thu.
 
 Phần này giữ **40 session** có implementation/test/config để đọc ngay; tự code là tùy chọn. Mỗi session có phần nối requirement với quyết định hiện tại. Xem [mục lục phần 02](02-hoc-dung-lai-maestro-gateway/README.md), [bản đồ 40 session](02-hoc-dung-lai-maestro-gateway/LO-TRINH-40-SESSION.md) và [cách ghép milestone](02-hoc-dung-lai-maestro-gateway/CACH-GHEP-CAC-MILESTONE.md).

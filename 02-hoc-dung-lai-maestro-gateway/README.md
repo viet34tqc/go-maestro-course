@@ -2,7 +2,15 @@
 
 Phần 02 dạy cách bắt đầu khi được giao một dự án: hiểu nhu cầu, làm rõ requirement, chia epic/story/task, cân nhắc phương án, lên plan rồi dựng hệ thống từng bước. Người hướng dẫn trình bày cả suy luận và code; bạn có thể đọc lời giải ngay, thực hành là tùy chọn.
 
-**Bắt đầu tại [Đề bài dự án — Vì sao cần xây Maestro?](DE-BAI-DU-AN.md), sau đó đọc [Epic 01 — Tra cứu đúng thiết bị](epics/01-tra-cuu-thiet-bi.md).**
+**Bắt đầu tại [6 bài hiểu hệ thống theo 5 nhóm kiến thức](hieu-he-thong/README.md).** Bạn sẽ đi từ business và actors tới system context, read/write flows, Domain Model và runtime trước khi đào sâu implementation.
+
+Sau đó đọc [Đề bài dự án — Vì sao cần xây Maestro?](DE-BAI-DU-AN.md) và [Epic 01](epics/01-tra-cuu-thiet-bi.md) để học cách chuyển requirement thành plan/code.
+
+## Hai cách đọc bổ sung cho nhau
+
+- **Hiểu hệ thống đang có:** business → system context → UI/backend read flow → ownership/lifecycle → write/realtime flow → runtime. Các bài ở [hieu-he-thong](hieu-he-thong/README.md) nối toàn bộ hành trình, có code, bài tập và đáp án trong cùng file.
+- **Học tự dựng hệ thống tương tự:** theo 8 epic và 40 sessions bên dưới; mỗi kỹ thuật có lý do, trade-off và source mẫu. Các lab không tự trở thành bản sao production.
+
 
 ## Lộ trình chính: 8 epic, 40 session
 
@@ -49,4 +57,4 @@ Giữ 40 session và các code blocks để không làm lệch source/milestone.
 
 [Phạm vi và parity](PHAM-VI-VA-PARITY.md) ghi những phần cần đối chiếu. [Kiểm tra foundation](KIEM-TRA.md), [kiểm tra mở rộng](KIEM-TRA-MO-RONG.md) và [bộ đối chiếu HTTP](BO-DOI-CHIEU-HTTP.md) giữ bằng chứng/giới hạn của các kiểm chứng trước đó. Việc chỉnh tài liệu lần này không chạy lại application hoặc triển khai hệ thống.
 
-**Đi tiếp:** [Đề bài dự án](DE-BAI-DU-AN.md) → [Epic 01](epics/01-tra-cuu-thiet-bi.md) → [Session 001](sessions/001/BAI-HOC.md).
+**Đi tiếp:** [Hiểu hệ thống](hieu-he-thong/README.md) → [Đề bài dự án](DE-BAI-DU-AN.md) → [Epic 01](epics/01-tra-cuu-thiet-bi.md) → [Session 001](sessions/001/BAI-HOC.md).

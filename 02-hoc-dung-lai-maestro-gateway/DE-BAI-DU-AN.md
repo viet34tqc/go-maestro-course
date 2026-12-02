@@ -1,5 +1,7 @@
 # Đề bài dự án — Vì sao cần xây Maestro?
 
+Muốn nhìn một use case thực tế từ UI tới runtime trước khi dựng lại, đọc [lộ trình 5 nhóm](hieu-he-thong/README.md). Đề bài bên dưới chuyển nhu cầu thành các epic học tập; hai phần bổ sung cho nhau.
+
 [Mục lục](README.md) · [Cách chia dự án thành 8 epic](epics/README.md) · [Epic 01](epics/01-tra-cuu-thiet-bi.md)
 
 ## 1. Đặt mình vào buổi nhận việc

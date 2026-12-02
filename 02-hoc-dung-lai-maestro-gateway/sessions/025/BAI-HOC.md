@@ -1,5 +1,7 @@
 # Buổi 025 — OAuth2, OpenID Connect và Keycloak: đăng nhập có bằng chứng
 
+> **Đặt bài này vào hệ thống:** [business/actors](../../hieu-he-thong/01-business.md) · [system context](../../hieu-he-thong/02-system-context.md) · [identity và ownership](../../hieu-he-thong/04-domain-data.md) · [hai loại session](../../hieu-he-thong/05-write-flow.md). Các bài này nối actor, kết quả nghiệp vụ và flow thực tế trước khi đi sâu kỹ thuật.
+
 [Epic: E04 — Danh tính và phân quyền](../../epics/04-danh-tinh-va-phan-quyen.md) · [Đề bài dự án](../../DE-BAI-DU-AN.md) · [Session trước](../024/BAI-HOC.md) · [Session tiếp](../026/BAI-HOC.md)
 
 ## 0. Từ requirement đến bước triển khai này

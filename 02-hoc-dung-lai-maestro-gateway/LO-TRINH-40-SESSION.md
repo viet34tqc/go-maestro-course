@@ -7,6 +7,12 @@
 Các session giữ nguyên số thứ tự và source mẫu. Mỗi bài có phần dẫn nhập riêng nối requirement với quyết định, trade-off, plan và nghiệm thu. Tự code/chạy tests là tùy chọn. Nếu ghép project, dùng [source milestone](CACH-GHEP-CAC-MILESTONE.md), không gom các lab độc lập vào cùng package.
 
 
+## Đọc hiểu hệ thống trước khi triển khai
+
+Bắt đầu ở [lộ trình 5 nhóm kiến thức](hieu-he-thong/README.md). Business/actors và system context đi trước; read flow nối UI với backend; Domain Model chỉ rõ ownership/lifecycle; write flow giải thích side effect/realtime; runtime giúp điều tra và đánh giá failure/scaling. Sau đó dùng các epic dưới đây để học cách implement.
+
+Đọc xong một session, quay lại flow tương ứng và chỉ ra kỹ thuật vừa học bảo vệ điều kiện nghiệp vụ nào. Nếu chưa biết actor, input/output và dữ liệu thuộc ai thì cần đọc lại bài nền trước khi đi sâu syntax.
+
 ## E01 — Tra cứu đúng thiết bị
 
 [Đọc requirement, phân rã và plan của epic](epics/01-tra-cuu-thiet-bi.md).
