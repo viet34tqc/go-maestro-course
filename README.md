@@ -41,3 +41,6 @@ Mỗi session dùng một file BAI-HOC.md. Phần 01 giữ Exercises/Solutions; 
 ## Luồng xử lý bên trong Maestro
 
 Đọc [bản đồ và 10 bài flow Maestro](02-hoc-dung-lai-maestro-gateway/LUONG-BEN-TRONG-MAESTRO.md). Các bài nằm cùng phần dựng Maestro, gồm sơ đồ, code thật inline, logic xử lý và lý do thiết kế.
+
+
+Cập nhật 09/12/2026: [Auth chuyển vào user service, Envoy vẫn giữ](02-hoc-dung-lai-maestro-gateway/THAY-DOI-AUTH-AUTHORINO-K3S.md). Đã merge develop tại 0e676212; tài liệu phân biệt lý do ghi trong commit với trade-offs suy từ implementation.

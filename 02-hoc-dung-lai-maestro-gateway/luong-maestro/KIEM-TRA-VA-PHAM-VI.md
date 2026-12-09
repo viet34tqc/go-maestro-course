@@ -1,5 +1,7 @@
 # Phạm vi kiểm tra các bài luồng Maestro
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Ghi nhận kiểm tra cũ bên dưới giữ mốc lịch sử; lần cập nhật tài liệu này không chạy lại tests/deployment.
+
 [Quay lại bản đồ](../LUONG-BEN-TRONG-MAESTRO.md)
 
 Ngày đối chiếu: **23/11/2026**. Mã nguồn: `/home/viet/apps/maestro-api-gateway`, checkout `420b7654`.

@@ -1,5 +1,7 @@
 # RBAC v2: luồng quyết định và các nguyên tắc bắt buộc
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 [Mục lục bản dịch](README.md) · [Kiến trúc tổng quan](../KIEN-TRUC-HE-THONG-MAESTRO.md)
 
 Nguồn: [rbac-architecture-design.v2.normative.en.md](/home/viet/apps/maestro-api-gateway/docs/rbac-architecture-design.v2.normative.en.md). Dịch và biên tập ngày **25/11/2026**, theo checkout `420b7654`. Tên API, identifier và code minh họa được giữ để đối chiếu source; các đoạn code rời cần ghép đúng package và dependencies khi thực hành.
@@ -10,7 +12,7 @@ Nguồn: [rbac-architecture-design.v2.normative.en.md](/home/viet/apps/maestro-a
 
 ## 1. Đường đi của request
 
-Envoy là nơi thực thi quyết định quyền (PEP). Envoy nhờ Authorino xác thực credential; Authorino gọi service `user`, nơi duy nhất phát hành identity assertion, để kiểm tra phiên hoặc cấp assertion cho API key/OIDC client. Envoy hỏi bộ quyết định quyền (PDP, nằm trong `rpc-control`). Backend kiểm tra lại assertion và trạng thái thu hồi trước khi chạm vào dữ liệu (§3, §11).
+Envoy là nơi thực thi quyết định quyền (PEP). Theo bản merge 0e676212, Envoy gọi trực tiếp ext_authz trong service `user` để xác minh credential và cấp identity assertion theo cấu hình; không còn Authorino ở giữa. Envoy hỏi bộ quyết định quyền (PDP, nằm trong `rpc-control`). Backend kiểm tra lại assertion và trạng thái thu hồi trước khi chạm vào dữ liệu (§3, §11).
 
 PDP xét theo thứ tự sau; bước đầu tiên không đạt sẽ từ chối request (§7):
 
@@ -48,7 +50,7 @@ Rule thắng là rule cụ thể nhất của tenant (§8.4). Cú pháp giống 
 
 ## 4. Hành vi khi dependency lỗi (§10.4)
 
-Authorino gọi service `user` với mỗi request có credential. Thiết kế quy định:
+Đường xác thực runtime hiện do user service ext_authz trả lời. Bảng dưới giữ các mục tiêu failure contract trong thiết kế RBAC gốc; không phải kết quả đo hoặc xác nhận mọi status của implementation mới. Ví dụ code ext_authz có nhánh session verification failure trả 403, nên cần đối chiếu từng nhánh khi kiểm tra runtime. Thiết kế quy định:
 
 | Sự cố | Phiên user | API key | OIDC client | Route public |
 | --- | --- | --- | --- | --- |
@@ -57,7 +59,7 @@ Authorino gọi service `user` với mỗi request có credential. Thiết kế 
 | PostgreSQL ngừng hoạt động | Dùng tới khi policy PDP cũ 120 giây, sau đó 503 | 503 ngay | 503 ngay | Vẫn phục vụ |
 | Redis thu hồi phiên ngừng hoạt động | Từ chối trong 5 giây | Vẫn phục vụ | Vẫn phục vụ | Vẫn phục vụ |
 | Fence không kiểm tra hoặc sửa được store, ví dụ mất PostgreSQL hoặc `user` | Từ chối khi heartbeat hết hạn, 3 giây | Vẫn phục vụ | Vẫn phục vụ | Vẫn phục vụ |
-| PDP hoặc Authorino ngừng hoạt động | 503 hoặc 403 | 503 hoặc 403 | 503 hoặc 403 | Vẫn phục vụ |
+| PDP hoặc auth service ngừng hoạt động | 503 hoặc 403 | 503 hoặc 403 | 503 hoặc 403 | Vẫn phục vụ |
 
 ## 5. Các cấu hình thiết kế yêu cầu cho production
 

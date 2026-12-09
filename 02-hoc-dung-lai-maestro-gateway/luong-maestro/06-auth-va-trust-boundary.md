@@ -1,8 +1,10 @@
 # 06 — Ai xác minh danh tính và ai quyết định quyền?
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 [Quay lại bản đồ](../LUONG-BEN-TRONG-MAESTRO.md)
 
-Đối chiếu mã nguồn local ngày **23/11/2026**, checkout `420b7654`. Các đoạn “Code thật” được trích nguyên văn; phần import hoặc helper có thể nằm ngoài đoạn trích. Ví dụ đầu vào dùng để lần theo code, không phải kết quả gọi môi trường thật.
+Cập nhật auth theo **develop `0e676212`, ngày 09/12/2026**. Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Các code snippets bên dưới được so với source của merge commit; imports/helpers có thể nằm ngoài trích đoạn. [Bài trước/sau và lý do thay đổi](../THAY-DOI-AUTH-AUTHORINO-K3S.md) phân biệt bằng chứng commit với phân tích trade-off. Chưa chạy runtime trong lần cập nhật này.
 
 ## 1. Ví dụ: có `x-tenant-id` chưa có nghĩa được phép gọi API
 
@@ -20,7 +22,7 @@ Một request có thể ghi tenant A trong header nhưng caller không có quy�
 ```text
 Request vào Envoy
   → Lua bỏ các identity/decision headers do caller tự gửi
-  → extAuthzFilter: bước xác thực theo cấu hình
+  → extAuthzFilter: gọi user service ext_authz (:50051), xác minh credential/cấp assertion
   → controlAuthzFilter: gọi PDP quyết định quyền
       → Server.Check
           ├─ enforce: checkEnforced → decideEnforced → attest/attestDecision
@@ -32,18 +34,40 @@ Request vào Envoy
 
 Đây là bản đồ trách nhiệm. Route public, credential type và mode cấu hình có thể làm nhánh thực tế khác nhau. Không coi việc nhìn thấy hàm auth trong source là bằng chứng deployment đã bật mọi lớp kiểm tra.
 
+## 2a. Bước AuthN nay chạy ở đâu?
+
+User service mở listener ext_authz riêng với `AUTH_EXT_AUTHZ_ADDR` default :50051. Envoy auth_cluster trỏ tới hostname user:50051 của Compose; API HTTP/user gRPC là các listener khác. Trong process user, `extauthz.Server.Check` chọn nhánh session, tenant API key, platform key hoặc OIDC client token khi bật cấu hình.
+
+Nguồn [extauthz.go](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/user/internal/extauthz/extauthz.go#L116) tại commit `0e676212`:
+
+```go
+	hasSession := strings.Contains(cookie, config.SessionCookieName+"=")
+	hasBearer := strings.HasPrefix(authorization, bearerAuthScheme)
+	// An API key is read from x-api-key and nowhere else.
+	hasAPI := apiKeyHeader != ""
+
+	// Mixed credential types are ambiguous and always refused.
+	if (hasSession && hasBearer) || (hasSession && hasAPI) || (hasBearer && hasAPI) {
+		return deny(typev3.StatusCode_Forbidden, "forbidden"), nil
+	}
+```
+
+Đoạn trên cho thấy credential trộn bị từ chối; phần dispatch nằm trong source. Session verification nhận method/origin/CSRF evidence. API keys chỉ đọc từ x-api-key. Signed identity assertion được cấp theo credential/config; thiếu assertion ở một số nhánh không tự biến thành quyền truy cập: PDP/backend enforce vẫn phải đánh giá bằng chứng.
+
+Tách hai filter: user ext_authz xác minh credential/cấp identity, Control PDP quyết định quyền operation. Đã AuthN thành công không có nghĩa được reboot hay đọc mọi tenant. Không cần Authorino làm trung gian nữa; không hề bỏ Envoy, Keycloak hoặc backend guard.
+
 ## 3. Header tự khai được loại bỏ ở đâu?
 
-Code thật — [snapshot.go, dòng 892](/home/viet/apps/maestro-api-gateway/modules/infra/control/internal/xds/snapshot.go:892):
+Code thật — [snapshot.go, dòng 892](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/control/internal/xds/snapshot.go):
 
 ```lua
-  -- Identity headers are trusted only when injected by Authorino. Remove any
+  -- Identity headers are trusted only when injected by ext-authz. Remove any
   -- caller-supplied values before ext-authz evaluates the request.
   request_handle:headers():remove("x-user-id")
   request_handle:headers():remove("x-user-role")
   request_handle:headers():remove("x-user-roles")
   request_handle:headers():remove("x-tenant-id")
-  -- The identity assertion is signed by the user service and forwarded by Authorino only after
+  -- The identity assertion is signed by the user service and forwarded by ext-authz only after
   -- authentication; a value supplied by the caller is never trusted.
   request_handle:headers():remove("x-maestro-identity")
   -- The roles of the tenant that the PDP attests for an allowed user are set by the PDP alone, after authorization.
@@ -61,7 +85,7 @@ Ví dụ caller tự thêm `x-user-roles: admin`: đoạn xóa header cho thấy
 
 ## 4. Control PDP quyết định nhánh nào?
 
-Code thật — [Server.Check](/home/viet/apps/maestro-api-gateway/modules/infra/control/internal/authz/server.go:158):
+Code thật — [Server.Check](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/control/internal/authz/server.go):
 
 ```go
 func (s *Server) Check(ctx context.Context, req *pb.CheckRequest) (*pb.CheckResponse, error) {
@@ -125,7 +149,7 @@ func (s *Server) Check(ctx context.Context, req *pb.CheckRequest) (*pb.CheckResp
 }
 ```
 
-Code thật — [Server.checkEnforced](/home/viet/apps/maestro-api-gateway/modules/infra/control/internal/authz/server.go:220):
+Code thật — [Server.checkEnforced](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/control/internal/authz/server.go):
 
 ```go
 func (s *Server) checkEnforced(
@@ -141,13 +165,13 @@ func (s *Server) checkEnforced(
 
 `Server.Check` kiểm tra `s.enforce` trước. Trong nhánh enforced, `decideEnforced` resolve identity, kiểm tra các điều kiện phù hợp với loại principal/route và cấu hình, rồi chọn policy. Khi route policy bật, nó dùng `checkRoute`; khi không bật thì có nhánh policy cũ dựa trên path/method. Các kết quả được đưa qua bước attest; khi đủ điều kiện, PDP ký thông tin về quyết định cho operation để backend kiểm tra.
 
-Nguồn nhánh đầy đủ: [decideEnforced](/home/viet/apps/maestro-api-gateway/modules/infra/control/internal/authz/server.go:360) và [attestDecision](/home/viet/apps/maestro-api-gateway/modules/infra/control/internal/authz/server.go:235).
+Nguồn nhánh đầy đủ: [decideEnforced](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/control/internal/authz/server.go) và [attestDecision](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/control/internal/authz/server.go).
 
 Trong nhánh legacy của `Check`, header API key hiện diện có thể đi qua nhánh bỏ permission check ở PDP; nhánh session lấy tenant/roles rồi hỏi `CheckPermission`. Điều này mô tả riêng code của PDP legacy, không chứng minh một header API key bất kỳ từ internet vượt qua toàn bộ chuỗi auth.
 
 ## 5. Backend guard chặn trước handler như thế nào?
 
-Code thật — [ServerOptions](/home/viet/apps/maestro-api-gateway/modules/infra/pkg/backendauth/backendauth.go:300):
+Code thật — [ServerOptions](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/pkg/backendauth/backendauth.go):
 
 ```go
 func ServerOptions(service string) ([]grpc.ServerOption, error) {
@@ -159,7 +183,7 @@ func ServerOptions(service string) ([]grpc.ServerOption, error) {
 }
 ```
 
-Code thật — [Guard.Unary](/home/viet/apps/maestro-api-gateway/modules/infra/pkg/backendauth/backendauth.go:592):
+Code thật — [Guard.Unary](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/pkg/backendauth/backendauth.go):
 
 ```go
 func (g *Guard) Unary() grpc.UnaryServerInterceptor {
@@ -184,7 +208,7 @@ Guard nhận full RPC method. Nếu method exempt thì gọi tiếp ngay; nếu 
 | `shadow` | Ghi nhận/log điều lẽ ra bị từ chối, vẫn cho đi tiếp theo nhánh này. |
 | `enforce` | Trả lỗi theo kết quả kiểm tra thay vì gọi handler. |
 
-Mode identity và mode kiểm tra decision có cấu hình riêng trong package; cần đọc cấu hình cụ thể. Mặc định không cấu hình mode identity là `off` trong `Load`. Xem [Guard.decide](/home/viet/apps/maestro-api-gateway/modules/infra/pkg/backendauth/backendauth.go:500) để thấy việc ghi metric/log và rẽ nhánh enforce.
+Mode identity và mode kiểm tra decision có cấu hình riêng trong package; cần đọc cấu hình cụ thể. Mặc định không cấu hình mode identity là `off` trong `Load`. Xem [Guard.decide](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/pkg/backendauth/backendauth.go) để thấy việc ghi metric/log và rẽ nhánh enforce.
 
 ## 6. Kết quả auth đi về caller theo đường nào?
 

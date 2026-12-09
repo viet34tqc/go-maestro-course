@@ -1,5 +1,7 @@
 # Milestone 032 — identity, data và gateway gRPC/xDS
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../../THAY-DOI-AUTH-AUTHORINO-K3S.md). Code lab dưới đây giữ nguyên để học cơ chế; không phải bản sao cấu hình production mới.
+
 > Mỗi session hiện gộp vào một BAI-HOC.md. Khi lấy source tổng hợp từ session, mở **7. Solutions** và chỉ chép các code blocks có tên file trong phần đó; không chép code mẫu hoặc starter của phần Exercises. Source nằm trực tiếp trong milestone hoặc snapshot thì chép theo hướng dẫn của chính tài liệu ấy.
 
 Mốc này thay fixture tenant của buổi 024 bằng session được xác minh, giữ API `course.v1.DeviceService/GetDevice` và `GET /v1/devices/{device_id}`, rồi đưa dữ liệu qua PostgreSQL theo tenant. Đây là một chương trình Go ghép thật các dependency của 025–031 vào transport; phiên bản runtime live vẫn cần bạn chủ động chạy PostgreSQL, Redis, Envoy và, nếu chọn login thật, Keycloak.

@@ -1,5 +1,7 @@
 # Kiểm tra phần dựng Maestro Gateway bằng Go — 2026-11-13
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](THAY-DOI-AUTH-AUTHORINO-K3S.md). Ghi nhận kiểm tra cũ bên dưới giữ mốc lịch sử; lần cập nhật tài liệu này không chạy lại tests/deployment.
+
 > Ghi chú về bố cục: bài tập và lời giải hiện đã gộp vào BAI-HOC.md của từng session. Các ghi nhận số file hoặc cấu trúc trước đây bên dưới là lịch sử kiểm tra; code được giữ nguyên khi gộp. Riêng script trích source đã được cập nhật theo bố cục mới.
 
 [Mục lục](README.md) · [Ứng dụng hoàn chỉnh](UNG-DUNG-HOAN-CHINH.md)

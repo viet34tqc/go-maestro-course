@@ -1,5 +1,7 @@
 # Dùng chung adapter và chọn provider theo tenant
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 [Mục lục bản dịch](README.md) · [Kiến trúc tổng quan](../KIEN-TRUC-HE-THONG-MAESTRO.md)
 
 Nguồn: [domain_singleton_tenant_specific.md](/home/viet/apps/maestro-api-gateway/docs/domain_singleton_tenant_specific.md). Dịch và biên tập ngày **25/11/2026**, theo checkout `420b7654`. Tên API, identifier và code minh họa được giữ để đối chiếu source; các đoạn code rời cần ghép đúng package và dependencies khi thực hành.
@@ -89,7 +91,7 @@ Những đặc điểm cần nhớ:
 
 Danh tính tenant được chuyển tới handler qua metadata `x-tenant-id`.
 
-Authorino cấp header sau bước xác thực. Handler đọc metadata gRPC và đưa tenant ID vào router. Trong RBAC v2 enforce, header này phải nhất quán với assertion đã xác minh; header client tự khai không phải bằng chứng danh tính.
+User service ext_authz cấp header sau bước xác thực ở develop 0e676212. Handler đọc metadata gRPC và đưa tenant ID vào router. Trong RBAC v2 enforce, header này phải nhất quán với assertion đã xác minh; header client tự khai không phải bằng chứng danh tính.
 
 Router thực hiện chuỗi tra cứu:
 
@@ -150,7 +152,7 @@ Nhờ vậy, handler không phụ thuộc cách triển khai cụ thể của pr
 ```text
 Request từ client
   -> Tầng auth xác minh danh tính
-  -> Authorino cấp x-tenant-id
+  -> user service ext_authz cấp x-tenant-id
   -> Handler gRPC đọc tenant ID
   -> Handler yêu cầu capability domain từ router
   -> Router tra danh sách provider theo tenant ID

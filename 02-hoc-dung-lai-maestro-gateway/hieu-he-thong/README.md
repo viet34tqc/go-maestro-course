@@ -1,5 +1,7 @@
 # Hiểu Maestro theo 5 nhóm kiến thức
 
+**Cập nhật develop 09/12/2026:** [Vì sao bỏ Authorino/k3s nhưng vẫn giữ Envoy?](../THAY-DOI-AUTH-AUTHORINO-K3S.md) Bản merge `0e676212` thay phía trả lời ext_authz bằng user service; không bỏ gateway Envoy.
+
 [Mục lục phần Maestro](../README.md) · [Đề bài dự án](../DE-BAI-DU-AN.md) · [Bản đồ 40 session](../LO-TRINH-40-SESSION.md)
 
 Phần này giúp bạn hình dung hệ thống trước khi học cách dựng từng thành phần. Sáu bài dùng chung tình huống Tech Toolbox: nhân viên load một thiết bị, xem Data Tree, giữ data session và nhận metric updates. Read flow và write flow tách thành hai bài để dễ theo dõi.

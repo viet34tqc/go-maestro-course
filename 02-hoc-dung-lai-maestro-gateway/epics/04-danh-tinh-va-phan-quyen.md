@@ -1,5 +1,7 @@
 # E04 — Người dùng đăng nhập và chỉ thao tác trong quyền được cấp
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 [Các epic](README.md) · [Trước: E03](03-gateway-va-nhieu-service.md) · [Tiếp: E05](05-du-lieu-va-tich-hop.md)
 
 ## 1. Requirement được giao
@@ -20,7 +22,7 @@ Tenant fixture ở E01/E03 giúp học routing, nhưng chưa trả lời ai đư
 | Logout replica A thì replica B biết sao? | Có session/revocation shared và policy rõ | Trạng thái chỉ trong RAM không đủ cho yêu cầu này |
 | Quyền dựa vào đâu? | Role/operation/tenant/resource theo policy lab | Có role chưa đủ nếu resource ở tenant khác |
 
-Trong Maestro, browser business API dùng Maestro session; không suy rằng Keycloak access token có thể gửi trực tiếp vào mọi endpoint. Các sơ đồ hiện có phân biệt Authorino, user service và PDP ở control; lab tập trung cơ chế, không thay đầy đủ chính sách RBAC v2.
+Trong Maestro, browser business API dùng Maestro session; không suy rằng Keycloak access token có thể gửi trực tiếp vào mọi endpoint. Từ develop 0e676212, user service trực tiếp trả lời Envoy ext_authz; PDP ở Control vẫn quyết định quyền; lab tập trung cơ chế, không thay đầy đủ chính sách RBAC v2.
 
 ## 3. Chia epic và chỉ rõ dependency
 

@@ -1,5 +1,7 @@
 # Hiểu luồng bên trong Maestro Gateway
 
+**Cập nhật develop 09/12/2026:** [Vì sao bỏ Authorino/k3s nhưng vẫn giữ Envoy?](THAY-DOI-AUTH-AUTHORINO-K3S.md) Bản merge `0e676212` thay phía trả lời ext_authz bằng user service; không bỏ gateway Envoy.
+
 Muốn nối các flow backend bên dưới với người dùng và frontend, đọc [read flow Data Tree](hieu-he-thong/03-read-flow.md), [Domain/ownership](hieu-he-thong/04-domain-data.md) và [write/realtime flow](hieu-he-thong/05-write-flow.md). Phần runtime nối tiếp tại [bài 06](hieu-he-thong/06-runtime-operations.md).
 
 Đọc trước: [kiến trúc hệ thống và vai trò từng thành phần](KIEN-TRUC-HE-THONG-MAESTRO.md). Tham khảo thêm [các tài liệu Maestro đã dịch](tai-lieu-maestro/README.md).

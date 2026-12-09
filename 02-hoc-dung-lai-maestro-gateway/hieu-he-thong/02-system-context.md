@@ -1,5 +1,7 @@
 # 02 — System Context: ranh giới nào nằm ở đâu?
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 [Lộ trình 5 nhóm kiến thức](README.md) · [Mục lục Maestro](../README.md)
 
 Đối chiếu source local ngày **02/12/2026**. “Đã thấy trong source” mô tả code đọc được; chưa có nghĩa đã chạy qua môi trường thật. Vai trò nghiệp vụ dùng để học được phân biệt với role kỹ thuật cấu hình trong policy. Tài liệu không dùng environment hoặc credentials của dự án.
@@ -12,7 +14,7 @@ Bạn vẽ được browser, gateway, core service, identity, storage và provid
 
 ### Một tên sản phẩm có nhiều process
 
-Frontend hiển thị trạng thái và gửi yêu cầu. Envoy là entry point xử lý traffic. Core service như `rpc-techtoolbox` nhận RPC và gọi provider qua adapter/client. `rpc-control` cấp cấu hình xDS và có PDP để quyết định quyền. `rpc-user` xử lý identity/session; Authorino tham gia xác thực theo cấu hình; Keycloak là OIDC Identity Provider.
+Frontend hiển thị trạng thái và gửi yêu cầu. Envoy là entry point xử lý traffic. Core service như `rpc-techtoolbox` nhận RPC và gọi provider qua adapter/client. `rpc-control` cấp cấu hình xDS và có PDP để quyết định quyền. `rpc-user` xử lý identity/session; user service nay trực tiếp phục vụ ext_authz cho Envoy; Keycloak là OIDC Identity Provider.
 
 Đừng đồng nhất “backend” với một HTTP handler. Cũng đừng coi mọi folder Go là một service: handler, router, adapter và client có thể chỉ là các object trong cùng process.
 
@@ -49,7 +51,7 @@ flowchart LR
     W --> AO
 ```
 
-Sơ đồ đã lược chi tiết auth để nhìn đường dữ liệu; xem [kiến trúc đầy đủ](../KIEN-TRUC-HE-THONG-MAESTRO.md) cho Authorino/user/Keycloak, storage và mode cấu hình. Request chỉ đi tiếp sau khi các check liên quan cho phép.
+Sơ đồ đã lược chi tiết auth để nhìn đường dữ liệu; xem [kiến trúc đầy đủ](../KIEN-TRUC-HE-THONG-MAESTRO.md) cho user/ext_authz/Keycloak, storage và mode cấu hình. Request chỉ đi tiếp sau khi các check liên quan cho phép.
 
 Một dependency được lắp vào core:
 

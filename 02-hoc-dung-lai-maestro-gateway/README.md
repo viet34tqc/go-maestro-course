@@ -1,5 +1,7 @@
 # Được hướng dẫn dựng Maestro từ requirement đến triển khai
 
+**Cập nhật develop 09/12/2026:** [Vì sao bỏ Authorino/k3s nhưng vẫn giữ Envoy?](THAY-DOI-AUTH-AUTHORINO-K3S.md) Bản merge `0e676212` thay phía trả lời ext_authz bằng user service; không bỏ gateway Envoy.
+
 Phần 02 dạy cách bắt đầu khi được giao một dự án: hiểu nhu cầu, làm rõ requirement, chia epic/story/task, cân nhắc phương án, lên plan rồi dựng hệ thống từng bước. Người hướng dẫn trình bày cả suy luận và code; bạn có thể đọc lời giải ngay, thực hành là tùy chọn.
 
 **Bắt đầu tại [6 bài hiểu hệ thống theo 5 nhóm kiến thức](hieu-he-thong/README.md).** Bạn sẽ đi từ business và actors tới system context, read/write flows, Domain Model và runtime trước khi đào sâu implementation.

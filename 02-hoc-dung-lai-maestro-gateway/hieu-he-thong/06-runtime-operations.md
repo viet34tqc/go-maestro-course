@@ -1,5 +1,7 @@
 # 06 — Runtime & Operations: startup, lỗi, scaling và shutdown
 
+> **Cập nhật auth 09/12/2026:** user service nay phục vụ ext_authz riêng, default :50051; local không cần Authorino/k3s. Envoy vẫn route/transcode và Control PDP vẫn check quyền. Xem [cutover và giới hạn bằng chứng](../THAY-DOI-AUTH-AUTHORINO-K3S.md). Các startup/health checkpoints của Tech Toolbox bên dưới giữ mốc source 02/12.
+
 [Lộ trình 5 nhóm kiến thức](README.md) · [Mục lục Maestro](../README.md)
 
 Đối chiếu source local ngày **02/12/2026**. “Đã thấy trong source” mô tả code đọc được; chưa có nghĩa đã chạy qua môi trường thật. Vai trò nghiệp vụ dùng để học được phân biệt với role kỹ thuật cấu hình trong policy. Tài liệu không dùng environment hoặc credentials của dự án.

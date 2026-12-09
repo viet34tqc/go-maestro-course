@@ -1,5 +1,7 @@
 # Tài liệu Maestro được dịch sang tiếng Việt
 
+**Cập nhật develop 09/12/2026:** [Vì sao bỏ Authorino/k3s nhưng vẫn giữ Envoy?](../THAY-DOI-AUTH-AUTHORINO-K3S.md) Bản merge `0e676212` thay phía trả lời ext_authz bằng user service; không bỏ gateway Envoy.
+
 [Mục lục khóa học](../README.md) · [Kiến trúc tổng quan](../KIEN-TRUC-HE-THONG-MAESTRO.md) · [10 bài lần theo code](../LUONG-BEN-TRONG-MAESTRO.md)
 
 Thư mục này chọn các hướng dẫn trong dự án Maestro để học cách tổ chức hệ thống và thực hiện thay đổi. Bản dịch giữ cấu trúc bài và code ví dụ của nguồn, dịch phần giải thích sang tiếng Việt, đồng thời ghi rõ những chỉnh lý so với nguồn. Tài liệu gốc trong dự án sản phẩm được giữ nguyên.

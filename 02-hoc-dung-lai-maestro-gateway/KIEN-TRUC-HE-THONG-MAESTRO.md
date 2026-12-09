@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống Maestro: thành phần nào làm việc gì?
 
+> **Mốc auth 09/12/2026:** develop đã merge `0e676212` (MR !630). Envoy vẫn giữ; user service ext_authz thay Authorino/k3s. Đọc [thay đổi, lý do và trade-offs](THAY-DOI-AUTH-AUTHORINO-K3S.md). Trích dẫn/thiết kế cũ còn giữ mốc nguồn được ghi trong bài; không dùng phần lịch sử để kết luận stack hiện tại còn Authorino.
+
 Đọc [Business Understanding](hieu-he-thong/01-business.md) trước sơ đồ, rồi [System Context](hieu-he-thong/02-system-context.md) để phân biệt trách nhiệm và network boundaries. Tài liệu kiến trúc bên dưới giữ mốc source ghi trong bài; nhóm bài mới đối chiếu source ngày 02/12/2026.
 
 > Để hiểu đề bài trước khi xem kiến trúc, bắt đầu từ [Đề bài dự án](DE-BAI-DU-AN.md) và [8 epic có hướng dẫn](epics/README.md). Tài liệu này là bản đồ đối chiếu vai trò các thành phần khi bạn cần tra cứu.
@@ -8,7 +10,7 @@
 
 Bài này là bản đồ để đọc trước các session. Bạn sẽ biết chương trình nào nhận request, chương trình nào xác minh danh tính, nơi quyết định quyền, nơi chọn provider và cách response quay về. Sau đó dùng các bài walkthrough để xem từng hàm thực hiện công việc ấy.
 
-Biên soạn ngày **25/11/2026**, đối chiếu checkout Maestro `420b7654`. Nội dung dựa trên tài liệu kiến trúc của dự án và các điểm nối trong source hiện tại. Đây là mô tả cấu trúc và các nhánh cấu hình, không phải kết quả đã chạy toàn bộ stack. Các file nguồn dùng để đối chiếu nằm ở cuối bài.
+Bản gốc biên soạn ngày **25/11/2026**, checkout `420b7654`. Phần auth được cập nhật ngày **09/12/2026** theo develop `0e676212` (MR !630): Envoy vẫn giữ, Authorino/k3s đã được thay bằng ext_authz trong user service. Các phần không liên quan giữ phạm vi đối chiếu gốc. Đọc [lý do và thay đổi trước/sau](THAY-DOI-AUTH-AUTHORINO-K3S.md). Nội dung dựa trên tài liệu kiến trúc của dự án và các điểm nối trong source hiện tại. Đây là mô tả cấu trúc và các nhánh cấu hình, không phải kết quả đã chạy toàn bộ stack. Các file nguồn dùng để đối chiếu nằm ở cuối bài.
 
 ## 1. Maestro giải quyết vấn đề gì?
 
@@ -24,7 +26,7 @@ Có ba nhóm công việc:
 | --- | --- | --- |
 | Xử lý lưu lượng — data plane | Request vào đâu, qua filter nào, đến backend nào? | Envoy |
 | Cấp cấu hình lưu lượng — control plane | Envoy cần listener, route và địa chỉ backend nào? | Chức năng xDS của `rpc-control` |
-| Danh tính, quyền và nghiệp vụ | Ai gọi, có được phép không, dữ liệu lấy từ đâu? | Authorino, `rpc-user`, PDP trong `rpc-control`, backend và provider |
+| Danh tính, quyền và nghiệp vụ | Ai gọi, có được phép không, dữ liệu lấy từ đâu? | `rpc-user/ext_authz`, PDP trong `rpc-control`, backend và provider |
 
 `rpc-control` đảm nhiệm cả cấp cấu hình xDS lẫn quyết định quyền. Cấp cấu hình thường xảy ra khi khởi động/thay đổi cấu hình; quyết định quyền có thể được hỏi trong từng request. Cần phân biệt hai công việc dù chúng nằm trong một chương trình.
 
@@ -35,7 +37,6 @@ flowchart TB
     Client["Frontend / trình duyệt / API client"]
     Envoy["Envoy: cửa vào và định tuyến"]
     Control["rpc-control: xDS, registry và PDP"]
-    Authorino["Authorino: phối hợp xác thực"]
     User["rpc-user: đăng nhập, phiên, identity assertion"]
     Keycloak["Keycloak: nhà cung cấp danh tính OIDC"]
     Admin["rpc-admin: quản trị chính sách"]
@@ -50,8 +51,7 @@ flowchart TB
 
     Client -->|"HTTP / JSON / WebSocket"| Envoy
     Control -.->|"Cấp cấu hình xDS"| Envoy
-    Envoy -->|"Kiểm tra credential"| Authorino
-    Authorino -->|"Xác minh / cấp assertion"| User
+    Envoy -->|"ext_authz: xác minh / cấp assertion"| User
     Envoy -->|"HTTP đăng nhập / phiên"| User
     User -->|"Đăng nhập và cập nhật claims khi cần"| Keycloak
     Envoy -->|"Hỏi quyền qua ext_authz"| Control
@@ -84,8 +84,8 @@ Mũi tên nét đứt tới Envoy và Control mô tả việc chuẩn bị/cập
 | **Envoy** | Nhận traffic, CORS, loại header identity tự khai, hỏi xác thực/quyền, chuyển HTTP/JSON sang gRPC, chuyển tiếp và xử lý response | `gateway/envoy.yaml`, cấu hình động từ `control/internal/xds` |
 | **`rpc-control` — xDS** | Giữ registry service/route, nhận địa chỉ và protobuf descriptor từ backend, tạo snapshot cấu hình cho Envoy | `modules/infra/control/internal/{registry,registration,xds}` |
 | **`rpc-control` — PDP** | Kiểm tra identity assertion, route class, principal, policy, role và trạng thái thu hồi theo mode; ký quyết định được phép khi đã cấu hình | `modules/infra/control/internal/authz` |
-| **Authorino** | Nhận yêu cầu xác thực từ Envoy; phối hợp với `user` để xác minh session/API key/OIDC client theo cấu hình | `deploy/base/authorino/authconfig.yaml` |
-| **`rpc-user`** | Sở hữu luồng đăng nhập OIDC, session, logout/refresh, phát hành assertion có chữ ký và đồng bộ role theo realm | `modules/infra/user` |
+| **User ext_authz listener** | Nhận auth check từ Envoy trên :50051; xác minh credential và cấp trusted headers/assertion theo cấu hình | `modules/infra/user/internal/extauthz` tại develop `0e676212` |
+| **`rpc-user`** | Sở hữu login/session/logout/refresh/assertion/role sync, đồng thời phục vụ listener ext_authz riêng cho Envoy | `modules/infra/user` |
 | **Keycloak** | Nhà cung cấp danh tính: tài khoản, realm, OIDC và role nguồn. `user` tích hợp Keycloak rồi tạo phiên Maestro | Cấu hình identity trong `rpc-user`, deployment tương ứng |
 | **`rpc-admin` — PAP** | Cung cấp API quản trị rule/grant và chính sách RBAC, kiểm tra quyền actor và ghi audit khi thay đổi | `modules/infra/admin` |
 | **`rpc-broadband`** | API nghiệp vụ broadband, device/CPE và các response BFF phục vụ frontend | `modules/core/broadband` |
@@ -100,7 +100,7 @@ Mũi tên nét đứt tới Envoy và Control mô tả việc chuẩn bị/cập
 
 **PDP** là nơi quyết định quyền, **PAP** là nơi quản trị chính sách, còn **PEP** là nơi thực thi quyết định, ví dụ filter Envoy hoặc guard backend. `core/pkg` và `infra/pkg` là các Go module thư viện được import vào service; chúng không tự chạy thành container riêng.
 
-Ở môi trường local, Authorino chạy trong k3s vì cách triển khai của nó dùng Kubernetes. Container `k3s-init` cài/cấu hình các resource cần thiết. k3s giúp chạy thành phần này; nghiệp vụ broadband không do k3s xử lý.
+Từ bản merge `0e676212`, local Compose không còn k3s/k3s-init cho Authorino. User service tự trả lời ext_authz; gateway Envoy và deployment Kubernetes của ứng dụng vẫn còn. Bootstrap Envoy dùng hostname `user:50051` trong Compose; Kubernetes ConfigMap dùng `user.gateway.svc.cluster.local:50051`. Phải đối chiếu DNS/runtime config, không sao chép host giữa môi trường.
 
 ## 4. Các công nghệ nối với nhau thế nào?
 
@@ -150,7 +150,7 @@ Service registration là backend báo địa chỉ/API cho Control. xDS là Cont
 Ví dụ: `GET /tech-toolbox/v1/devices/cpe-1/raw-data`. `cpe-1` là ID minh họa. Các bước auth dưới đây mô tả nhánh RBAC v2 được cấu hình enforce; route public hoặc các mode legacy/shadow có nhánh khác.
 
 1. **Client gọi Envoy.** Envoy nhận HTTP request. Lua loại các header identity/decision do client tự gửi; CORS và các filter hoạt động theo cấu hình route.
-2. **Xác thực danh tính.** Envoy gọi Authorino. Authorino phối hợp `user` để xác minh credential và nhận identity assertion có chữ ký. Với browser session, không hiểu bước này là đăng nhập Keycloak lại ở mỗi request.
+2. **Xác thực danh tính.** Envoy gọi listener ext_authz của user service; implementation kiểm tra credential, tạo trusted metadata và identity assertion theo cấu hình. Với browser session, không hiểu bước này là đăng nhập Keycloak lại ở mỗi request.
 3. **Quyết định quyền.** Envoy gọi PDP trong `rpc-control`. PDP đối chiếu route manifest, identity và policy. Request bị từ chối ở đây chưa chạy handler nghiệp vụ.
 4. **Giới hạn lưu lượng nếu bật.** Envoy gọi Rate Limit Service theo cấu hình. Local Compose mặc định để rate limiting tắt; service này thuộc profile tùy chọn.
 5. **Chuyển HTTP sang gRPC.** Transcoder dùng HTTP binding để tạo RPC `TechToolboxService/GetDeviceRawData`; router của Envoy chuyển tới cluster Tech Toolbox.
@@ -231,7 +231,7 @@ Domain là contract được adapter triển khai; không phải mọi request �
 | `gateway/route-manifest.yaml` | PDP và công cụ kiểm tra | Danh tính route và contract kiểm soát quyền |
 | `gateway/rule-seed.default.yaml` | Công cụ nạp/kiểm tra policy | Rule seed mặc định; không thay thế policy đang lưu trong database |
 | `modules/core/pkg/resources/tenant.yaml` | Backend dùng tenant router | Tenant chọn provider nào |
-| `deploy/base/authorino/authconfig.yaml` | Authorino qua triển khai Kubernetes | Credential, xác minh và metadata auth |
+| `modules/infra/user/internal/config/config.go` + runtime config/Secrets | user service | Listener ext_authz, credential settings, signing và OIDC client config |
 | `apiSpecs/src/` | Build OpenAPI, Scalar và công cụ liên quan | Contract/tài liệu API |
 | Proto và generated descriptors | Backend, rồi Control/Envoy | RPC, message và HTTP binding |
 
@@ -292,3 +292,6 @@ Thứ tự đọc đề nghị: bài tổng quan này → [tenant/provider](tai-
 - [Proto Tech Toolbox](/home/viet/apps/maestro-api-gateway/modules/core/techtoolbox/pb/techtoolbox.proto), [tenant router](/home/viet/apps/maestro-api-gateway/modules/core/pkg/tenant/router.go), [tenant YAML](/home/viet/apps/maestro-api-gateway/modules/core/pkg/resources/tenant.yaml): ví dụ request và chọn provider.
 
 Link `/home/viet/apps/...` mở source trên máy hiện tại. Khi chuyển khóa học sang máy khác, dùng đường dẫn tương ứng trong checkout Maestro của bạn. Nội dung giải thích vẫn đọc độc lập trong Markdown.
+
+
+Nguồn bổ sung cho auth ở develop `0e676212`: [envoy.yaml](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/gateway/envoy.yaml); [extauthz.go](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/modules/infra/user/internal/extauthz/extauthz.go); [configmaps.yaml](https://gitlab.com/axon-networks2/maestro/maestro-api-gateway/-/blob/0e6762122e2fc9ed21278b1d8bc296a95fc14a96/deploy/base/configmaps.yaml). Links local trong phần source gốc có thể trỏ tới checkout cũ; dùng links có commit khi đối chiếu auth mới.
